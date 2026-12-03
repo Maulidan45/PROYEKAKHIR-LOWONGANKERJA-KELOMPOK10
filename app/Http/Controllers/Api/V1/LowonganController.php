@@ -20,6 +20,7 @@ class LowonganController extends Controller
             'kata_kunci' => ['nullable', 'string', 'max:150'],
             'kategori' => ['nullable', 'integer', 'exists:kategoris,id'],
             'tipe' => ['nullable', 'in:Penuh waktu,Paruh waktu,Magang,Jarak jauh'],
+            'wilayah' => ['nullable', 'string', 'max:20', 'regex:/^(\d+|n-[a-z-]+)$/'],
             'provinsi' => ['nullable', 'string', 'max:10', 'regex:/^\d+$/'],
             'lokasi' => ['nullable', 'string', 'max:100'],
             'gaji_min' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
@@ -27,6 +28,7 @@ class LowonganController extends Controller
         ]);
 
         $kueri = Lowongan::terbuka()
+            ->select(['id', 'kategori_id', 'perusahaan_id', 'judul', 'lokasi', 'tipe_kerja', 'gaji_min', 'gaji_max', 'batas_lamaran', 'sumber', 'sumber_url', 'created_at'])
             ->with(['kategori:id,nama', 'perusahaan:id,name'])
             ->saring($penyaring, $wilayah);
 
