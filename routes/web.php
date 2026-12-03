@@ -14,7 +14,7 @@ use App\Http\Controllers\PaymenkuWebhookController;
 use App\Http\Controllers\PerusahaanAdsController;
 use App\Http\Controllers\SimpanLowonganController;
 use App\Models\User;
-use App\Services\LowonganEksternalService;
+use App\Services\JobMatchingService;
 use App\Services\WilayahService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +29,7 @@ Route::get('/', function (Request $permintaan, WilayahService $wilayah): View|Re
     return view('welcome', AutentikasiController::dataKatalog($permintaan, $wilayah));
 })->name('home');
 
-Route::middleware('auth')->get('/beranda', function (Request $permintaan, DasborController $dasbor, App\Services\JobMatchingService $pencocokan): View|RedirectResponse {
+Route::middleware('auth')->get('/beranda', function (Request $permintaan, DasborController $dasbor, JobMatchingService $pencocokan): View|RedirectResponse {
     $pengguna = $permintaan->user();
 
     if ($pengguna->role === 'admin') {
@@ -91,17 +91,6 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/notifikasi/baca', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca');
     Route::post('/notifikasi/{id}/baca', [NotifikasiController::class, 'bacaSatu'])->name('notifikasi.baca_satu');
 
-    Route::post('/admin/lowongan/sinkron', function (Request $permintaan, LowonganEksternalService $layanan): RedirectResponse {
-        abort_unless($permintaan->user()->role === 'admin', 403);
-
-        try {
-            $jumlah = $layanan->sinkronDariRemotive(15);
-
-            return back()->with('status', "Berhasil menarik {$jumlah} lowongan baru dari API Remotive.");
-        } catch (Throwable) {
-            return back()->withErrors(['sinkron' => 'Gagal menghubungi API Remotive. Silakan coba lagi nanti.']);
-        }
-    })->name('admin.lowongan.sinkron');
     Route::get('/admin/verifikasi', [AdminController::class, 'verifikasiIndex'])->name('admin.verifikasi.index');
     Route::patch('/admin/verifikasi/{perusahaan}', [AdminController::class, 'verifikasiUpdate'])->name('admin.verifikasi.update');
     Route::get('/admin/pengguna', [AdminController::class, 'penggunaIndex'])->name('admin.pengguna.index');

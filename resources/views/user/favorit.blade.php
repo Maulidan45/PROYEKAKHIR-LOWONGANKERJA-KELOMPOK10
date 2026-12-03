@@ -5,14 +5,8 @@
                 <div class="min-w-0">
                     <div class="flex items-start justify-between gap-1.5 sm:gap-2.5">
                         <div class="flex min-w-0 items-center gap-2 sm:gap-2.5">
-                            @php
-                                $logoUrl = $lowongan->perusahaan->fotoProfilUrl
-                                    ?? ($lowongan->sumber === 'remotive' && str_starts_with((string) $lowongan->eksternal_id, 'remotive-')
-                                        ? 'https://remotive.com/job/' . substr((string) $lowongan->eksternal_id, 9) . '/logo'
-                                        : null);
-                            @endphp
-                            @if ($logoUrl)
-                                <img src="{{ $logoUrl }}" alt="{{ $lowongan->perusahaan->name }}" class="size-8 shrink-0 rounded-xl border border-slate-200 bg-white object-cover sm:size-10 sm:rounded-2xl" loading="lazy" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('grid');">
+                            @if ($lowongan->perusahaan->fotoProfilUrl)
+                                <img src="{{ $lowongan->perusahaan->fotoProfilUrl }}" alt="{{ $lowongan->perusahaan->name }}" class="size-8 shrink-0 rounded-xl border border-slate-200 bg-white object-cover sm:size-10 sm:rounded-2xl" loading="lazy" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('grid');">
                                 <span class="hidden size-8 shrink-0 place-items-center rounded-xl border border-sky-200 bg-[#E0F2FE] text-xs font-extrabold text-[#007AFF] sm:size-10 sm:rounded-2xl sm:text-sm">{{ mb_strtoupper(mb_substr(str_replace('PT ', '', $lowongan->perusahaan->name), 0, 1)) }}</span>
                             @else
                                 <span class="grid size-8 shrink-0 place-items-center rounded-xl border border-sky-200 bg-[#E0F2FE] text-xs font-extrabold text-[#007AFF] sm:size-10 sm:rounded-2xl sm:text-sm">{{ mb_strtoupper(mb_substr(str_replace('PT ', '', $lowongan->perusahaan->name), 0, 1)) }}</span>

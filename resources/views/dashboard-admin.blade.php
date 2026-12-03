@@ -19,16 +19,6 @@
 @endphp
 
 <x-panel-admin judul="Beranda" aktif="dashboard" :adalah-beranda="true">
-    <x-slot:aksi>
-        <form method="POST" action="{{ route('admin.lowongan.sinkron') }}" data-kirim>
-            @csrf
-            <button class="inline-flex min-h-9 items-center gap-2 rounded-full border-[1.5px] border-[#007AFF]/30 bg-white/90 px-4 text-xs font-bold text-slate-800 shadow-sm backdrop-blur-md transition hover:border-[#007AFF] hover:bg-[#E0F2FE] hover:text-[#007AFF] disabled:opacity-60 sm:min-h-10" type="submit" data-teks-proses="Menarik data…">
-                <svg class="size-3.5 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                Tarik API Remotive
-            </button>
-        </form>
-    </x-slot:aksi>
-
     @if ($errors->any())
         <div class="rounded-3xl border-[1.5px] border-rose-300 bg-rose-50/90 px-5 py-3.5 text-sm font-medium text-rose-800 backdrop-blur-xl" role="alert">{{ $errors->first() }}</div>
     @endif
@@ -54,13 +44,13 @@
                 <div class="mt-4 rounded-2xl bg-gradient-to-br from-[#007AFF] via-[#0A84FF] to-sky-500 p-5 text-white shadow-lg shadow-[#007AFF]/25">
                     <div class="flex items-center justify-between text-xs font-bold tracking-wider uppercase opacity-95">
                         <span>LOKERKU</span>
-                        <span class="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-sm">API Aktif</span>
+                        <span class="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-sm">Internal</span>
                     </div>
                     <p class="mt-1 text-xs text-sky-100">Total Posisi Tersedia</p>
                     <p class="mt-2 text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">{{ number_format($lowonganAktif, 0, ',', '.') }} <span class="text-sm font-semibold text-sky-100 sm:text-base">Posisi</span></p>
                     <div class="mt-5 flex items-center justify-between text-[11px] font-medium text-sky-100">
                         <span>{{ number_format($totalKategori, 0, ',', '.') }} Kategori</span>
-                        <span>Remotive Sync</span>
+                        <span>Lowongan Perusahaan</span>
                     </div>
                 </div>
             </section>
@@ -184,7 +174,7 @@
             <div class="flex items-center justify-between gap-3">
                 <div>
                     <h2 class="text-base font-bold text-slate-900" id="judul-lowongan-admin">Lowongan Aktif Terbaru</h2>
-                    <p class="text-xs text-slate-500">Daftar posisi terbaru dari perusahaan &amp; Remotive API</p>
+                    <p class="text-xs text-slate-500">Daftar posisi terbaru dari perusahaan mitra</p>
                 </div>
                 <a class="grid size-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-[#007AFF]/40 hover:bg-[#E0F2FE] hover:text-[#007AFF]" href="{{ route('lowongan.index') }}" aria-label="Kelola semua lowongan">
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M8 7h9v9"/></svg>

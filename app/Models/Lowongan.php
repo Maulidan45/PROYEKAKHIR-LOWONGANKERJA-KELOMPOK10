@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['kategori_id', 'judul', 'lokasi', 'tipe_kerja', 'gaji_min', 'gaji_max', 'batas_lamaran', 'deskripsi', 'aktif', 'sumber', 'eksternal_id', 'sumber_url', 'iklan_sampai', 'iklan_paket'])]
+#[Fillable(['kategori_id', 'judul', 'lokasi', 'tipe_kerja', 'gaji_min', 'gaji_max', 'batas_lamaran', 'deskripsi', 'aktif', 'iklan_sampai', 'iklan_paket'])]
 class Lowongan extends Model
 {
     use HasFactory;
@@ -43,7 +43,7 @@ class Lowongan extends Model
     }
 
     /**
-     * Saring lowongan berdasarkan kata kunci, kategori, tipe kerja, wilayah (provinsi/negara), dan lokasi.
+     * Saring lowongan berdasarkan kata kunci, kategori, tipe kerja, wilayah (provinsi), dan lokasi.
      *
      * @param  array<string, mixed>  $penyaring
      */
@@ -84,7 +84,7 @@ class Lowongan extends Model
     }
 
     /**
-     * Terapkan saringan wilayah: provinsi Indonesia (format "31") atau wilayah luar negeri (format "n-usa").
+     * Terapkan saringan wilayah provinsi Indonesia (format "31").
      * Parameter "provinsi" lama tetap didukung agar URL yang sudah tersebar tidak rusak.
      *
      * @param  array<string, mixed>  $penyaring
@@ -99,29 +99,6 @@ class Lowongan extends Model
         }
 
         if ($wilayah === '') {
-            return;
-        }
-
-        if (str_starts_with($wilayah, 'n-')) {
-            $kataKunci = $wilayahLayanan->kataKunciNegara(str_replace('n-', '', $wilayah));
-
-            if ($kataKunci === []) {
-                $kueri->whereRaw('1 = 0');
-
-                return;
-            }
-
-            $kueri->where(function (Builder $bagian) use ($kataKunci): void {
-                foreach ($kataKunci as $indeks => $kata) {
-                    $pola = '%'.mb_strtolower($kata).'%';
-                    if ($indeks === 0) {
-                        $bagian->whereRaw('lower(lokasi) like ?', [$pola]);
-                    } else {
-                        $bagian->orWhereRaw('lower(lokasi) like ?', [$pola]);
-                    }
-                }
-            });
-
             return;
         }
 
@@ -149,11 +126,6 @@ class Lowongan extends Model
     public function masihMenerimaLamaran(): bool
     {
         return $this->aktif && ($this->batas_lamaran === null || $this->batas_lamaran->gte(today()));
-    }
-
-    public function adalahEksternal(): bool
-    {
-        return $this->sumber !== null && $this->sumber !== 'internal';
     }
 
     public function statusLowongan(): string

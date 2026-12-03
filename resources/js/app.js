@@ -313,12 +313,6 @@ if (formulirPencarian) {
         badgeKategori.className = 'rounded-md bg-[#E6F2FE] px-2.5 py-1 text-xs font-medium text-slate-700';
         badgeKategori.textContent = item.kategori?.nama ?? '';
         rincian.append(badgeTipe, badgeKategori);
-        if (item.sumber === 'remotive') {
-            const badgeRemotive = document.createElement('span');
-            badgeRemotive.className = 'rounded-md bg-[#E6F2FE] px-2.5 py-1 text-xs font-medium text-slate-700';
-            badgeRemotive.textContent = 'Remotive';
-            rincian.appendChild(badgeRemotive);
-        }
 
         atas.append(identitas, rincian);
 

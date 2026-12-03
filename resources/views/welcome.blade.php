@@ -28,13 +28,6 @@
                             <span class="teks-tersembunyi">Pilih lokasi</span>
                             <select id="pilih-wilayah" name="wilayah" aria-label="Pilih lokasi" class="h-full w-full !min-h-0 !border-0 !bg-transparent !p-0 text-[11px] font-medium text-slate-700 focus:outline-none sm:text-xs">
                                 <option value="">Semua lokasi</option>
-                                @if ($daftarNegara !== [])
-                                    <optgroup label="Luar negeri / Remote">
-                                        @foreach ($daftarNegara as $negara)
-                                            <option value="n-{{ $negara['id'] }}" @selected($wilayah === 'n-'.$negara['id'])>{{ $negara['nama'] }}</option>
-                                        @endforeach
-                                    </optgroup>
-                                @endif
                                 <optgroup label="Indonesia">
                                     @foreach ($daftarProvinsi as $provinsiTersedia)
                                         <option value="{{ $provinsiTersedia['id'] }}" @selected($wilayah === $provinsiTersedia['id'])>{{ $provinsiTersedia['nama'] }}</option>
@@ -134,14 +127,8 @@
                         <div>
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex min-w-0 items-start gap-3">
-                                    @php
-                                        $logoUrl = $lowongan->perusahaan->fotoProfilUrl
-                                            ?? ($lowongan->sumber === 'remotive' && str_starts_with((string) $lowongan->eksternal_id, 'remotive-')
-                                                ? 'https://remotive.com/job/' . substr((string) $lowongan->eksternal_id, 9) . '/logo'
-                                                : null);
-                                    @endphp
-                                    @if ($logoUrl)
-                                        <img src="{{ $logoUrl }}" alt="{{ $lowongan->perusahaan->name }}" class="size-10 shrink-0 rounded-full border border-slate-200 bg-white object-cover sm:size-11" loading="lazy" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('grid');">
+                                    @if ($lowongan->perusahaan->fotoProfilUrl)
+                                        <img src="{{ $lowongan->perusahaan->fotoProfilUrl }}" alt="{{ $lowongan->perusahaan->name }}" class="size-10 shrink-0 rounded-full border border-slate-200 bg-white object-cover sm:size-11" loading="lazy" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('grid');">
                                         <span class="hidden size-10 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-50 text-sm font-extrabold text-[#0888E8] sm:size-11" aria-hidden="true">{{ mb_strtoupper(mb_substr(str_replace('PT ', '', $lowongan->perusahaan->name), 0, 1)) }}</span>
                                     @else
                                         <span class="grid size-10 shrink-0 place-items-center rounded-full border border-slate-200 bg-slate-50 text-sm font-extrabold text-[#0888E8] sm:size-11" aria-hidden="true">{{ mb_strtoupper(mb_substr(str_replace('PT ', '', $lowongan->perusahaan->name), 0, 1)) }}</span>
@@ -180,9 +167,6 @@
                                 @endif
                                 <span class="rounded-md bg-[#E6F2FE] px-2.5 py-1 text-xs font-medium text-slate-700">{{ $lowongan->tipe_kerja }}</span>
                                 <span class="rounded-md bg-[#E6F2FE] px-2.5 py-1 text-xs font-medium text-slate-700">{{ $lowongan->kategori->nama }}</span>
-                                @if ($lowongan->adalahEksternal())
-                                    <span class="rounded-md bg-[#E6F2FE] px-2.5 py-1 text-xs font-medium text-slate-700">Remotive</span>
-                                @endif
                             </div>
                         </div>
 

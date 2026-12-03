@@ -5,7 +5,6 @@ namespace App\Services;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -105,83 +104,6 @@ class WilayahService
         }
 
         return array_values(array_unique(array_filter($daftar)));
-    }
-
-    /**
-     * Daftar wilayah luar negeri untuk lowongan remote dari sumber eksternal (mis. Remotive).
-     * Kata kunci dipakai karena lokasi lowongan luar negeri berupa teks bebas multi-wilayah.
-     *
-     * @return list<array{id: string, nama: string, kata_kunci: list<string>}>
-     */
-    public function daftarNegara(): array
-    {
-        return [
-            ['id' => 'worldwide', 'nama' => 'Worldwide / Global', 'kata_kunci' => ['Worldwide', 'Global', 'Anywhere']],
-            ['id' => 'usa', 'nama' => 'Amerika Serikat (USA)', 'kata_kunci' => ['USA', 'United States']],
-            ['id' => 'kanada', 'nama' => 'Kanada', 'kata_kunci' => ['Canada']],
-            ['id' => 'amerika-latin', 'nama' => 'Amerika Latin', 'kata_kunci' => ['LATAM', 'Mexico', 'Brazil', 'Argentina', 'Chile', 'Colombia']],
-            ['id' => 'eropa', 'nama' => 'Eropa', 'kata_kunci' => ['Europe', 'European', 'EMEA', 'UK', 'United Kingdom', 'Germany', 'Netherlands', 'Spain', 'France']],
-            ['id' => 'timur-tengah', 'nama' => 'Timur Tengah', 'kata_kunci' => ['Middle East', 'Saudi Arabia', 'UAE', 'United Arab Emirates', 'Qatar', 'Israel']],
-            ['id' => 'asia', 'nama' => 'Asia', 'kata_kunci' => ['Asia', 'APAC', 'Singapore', 'India', 'Japan', 'Philippines', 'Vietnam', 'Malaysia', 'China', 'Korea']],
-            ['id' => 'australia', 'nama' => 'Australia & Oseania', 'kata_kunci' => ['Australia', 'New Zealand', 'Oceania']],
-            ['id' => 'afrika', 'nama' => 'Afrika', 'kata_kunci' => ['Africa']],
-        ];
-    }
-
-    /**
-     * Hanya wilayah luar negeri yang benar-benar punya lowongan, agar dropdown tidak berisi pilihan kosong.
-     *
-     * @return list<array{id: string, nama: string, kata_kunci: list<string>}>
-     */
-    public function daftarNegaraTersedia(Collection $daftarLokasi): array
-    {
-        $lokasiLower = $daftarLokasi
-            ->map(fn (mixed $lokasi): string => mb_strtolower(trim((string) $lokasi)))
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
-
-        return array_values(array_filter(
-            $this->daftarNegara(),
-            fn (array $negara): bool => $this->lokasiMencakupKataKunci($lokasiLower, $negara['kata_kunci'])
-        ));
-    }
-
-    /**
-     * Kata kunci pencarian untuk wilayah luar negeri. Lowongan "Worldwide/Global" ikut disertakan
-     * untuk setiap wilayah karena bisa dikerjakan dari mana saja.
-     *
-     * @return list<string>
-     */
-    public function kataKunciNegara(string $negaraId): array
-    {
-        foreach ($this->daftarNegara() as $negara) {
-            if ($negara['id'] === $negaraId) {
-                return $negara['id'] === 'worldwide'
-                    ? $negara['kata_kunci']
-                    : array_merge($negara['kata_kunci'], ['Worldwide', 'Global', 'Anywhere']);
-            }
-        }
-
-        return [];
-    }
-
-    /**
-     * @param  list<string>  $lokasiLower  sudah dalam huruf kecil
-     * @param  list<string>  $kataKunci
-     */
-    private function lokasiMencakupKataKunci(array $lokasiLower, array $kataKunci): bool
-    {
-        foreach ($lokasiLower as $lokasi) {
-            foreach ($kataKunci as $kata) {
-                if (str_contains($lokasi, mb_strtolower($kata))) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     public function bersihkanAwalanWilayah(string $nama): string

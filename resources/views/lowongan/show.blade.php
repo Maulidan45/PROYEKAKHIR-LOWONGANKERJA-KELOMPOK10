@@ -29,11 +29,7 @@
                                     @if ($lowongan->sedangDiiklankan())
                                         <span class="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#007AFF] to-sky-500 px-3 py-0.5 text-xs font-bold text-white shadow-xs">&#9733; Rekomendasi</span>
                                     @endif
-                                    @if ($lowongan->adalahEksternal())
-                                        <span class="rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-semibold text-indigo-700">Lowongan Eksternal · Sumber Remotive</span>
-                                    @else
-                                        <span class="rounded-full bg-blue-50 px-3 py-0.5 text-xs font-semibold text-blue-700">Lowongan Internal Lokerku</span>
-                                    @endif
+                                    <span class="rounded-full bg-blue-50 px-3 py-0.5 text-xs font-semibold text-blue-700">Lowongan Internal Lokerku</span>
                                 </div>
                                 <h1 id="judul-lowongan">{{ $lowongan->judul }}</h1>
                                 <p class="subjudul-detail-pt">
@@ -51,9 +47,7 @@
                                                 {{ $sudahDisimpan ? 'Tersimpan' : 'Simpan' }}
                                             </button>
                                         </form>
-                                        @if ($lowongan->adalahEksternal() && $lowongan->sumber_url)
-                                            <a class="tombol tombol-utama" href="{{ $lowongan->sumber_url }}" target="_blank" rel="noopener noreferrer">Lamar di Penyedia</a>
-                                        @elseif ($sudahMelamar && $lamaranPengguna)
+                                        @if ($sudahMelamar && $lamaranPengguna)
                                             <a class="tombol tombol-sekunder" href="{{ route('lamaran.show', $lamaranPengguna) }}">Lihat Status Lamaran</a>
                                         @elseif ($lowongan->masihMenerimaLamaran())
                                             <button type="button" class="tombol tombol-utama" onclick="const m = document.getElementById('modal-lamar-cepat'); m.classList.remove('hidden'); m.classList.add('flex');">Lamar Sekarang</button>
@@ -61,11 +55,7 @@
                                         <button type="button" class="inline-flex items-center justify-center rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-100" onclick="const m = document.getElementById('modal-laporkan-loker'); m.classList.remove('hidden'); m.classList.add('flex');">Laporkan</button>
                                     @endif
                                 @else
-                                    @if ($lowongan->adalahEksternal() && $lowongan->sumber_url)
-                                        <a class="tombol tombol-utama" href="{{ $lowongan->sumber_url }}" target="_blank" rel="noopener noreferrer">Lamar di Penyedia</a>
-                                    @else
-                                        <a class="tombol tombol-utama" href="{{ route('login') }}">Lamar Sekarang</a>
-                                    @endif
+                                    <a class="tombol tombol-utama" href="{{ route('login') }}">Lamar Sekarang</a>
                                 @endauth
                             </div>
                         </div>
@@ -100,7 +90,7 @@
                                         @if ($lowongan->gaji_min && $lowongan->gaji_max)
                                             Rp {{ number_format($lowongan->gaji_min, 0, ',', '.') }} – {{ number_format($lowongan->gaji_max, 0, ',', '.') }} / bulan
                                         @else
-                                            Tidak dicantumkan oleh sumber
+                                            Gaji tidak dicantumkan
                                         @endif
                                     </strong>
                                 </div>
@@ -109,7 +99,7 @@
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
                                 <div>
                                     <span class="label-detail">Batas Lamaran</span>
-                                    <strong class="nilai-detail">{{ $lowongan->batas_lamaran?->format('d M Y') ?? 'Mengikuti situs sumber' }}</strong>
+                                    <strong class="nilai-detail">{{ $lowongan->batas_lamaran?->format('d M Y') ?? 'Tidak ditentukan' }}</strong>
                                 </div>
                             </div>
                             <div class="item-meta-detail">
@@ -128,13 +118,7 @@
                     </div>
 
                     <footer class="aksi-detail-lowongan">
-                        @if ($lowongan->adalahEksternal() && $lowongan->sumber_url)
-                            <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-5">
-                                <h2 class="text-base font-bold text-indigo-950">Lowongan Eksternal (Remotive)</h2>
-                                <p class="mt-1 text-sm text-indigo-800">Proses pengajuan lamaran untuk posisi ini dilakukan langsung pada situs penyedia.</p>
-                                <a class="tombol-utama mt-4" href="{{ $lowongan->sumber_url }}" target="_blank" rel="noopener noreferrer">Lamar di Penyedia</a>
-                            </div>
-                        @elseif (! $lowongan->masihMenerimaLamaran())
+                        @if (! $lowongan->masihMenerimaLamaran())
                             <p class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-600">Lowongan ini sudah {{ mb_strtolower($lowongan->statusLowongan()) }} dan tidak menerima lamaran baru.</p>
                         @else
                             @auth
@@ -242,7 +226,7 @@
         </div>
     </section>
 
-    @if (auth()->check() && auth()->user()->role === 'user' && ! $lowongan->adalahEksternal() && $lowongan->masihMenerimaLamaran() && ! $sudahMelamar)
+    @if (auth()->check() && auth()->user()->role === 'user' && $lowongan->masihMenerimaLamaran() && ! $sudahMelamar)
         @php($pelamar = auth()->user())
         @php($profilPelamar = $pelamar->profil_pendaftaran ?? [])
         @php($dataPribadiLengkap = filled($profilPelamar['telepon'] ?? null) && filled($profilPelamar['tempat_lahir'] ?? null) && filled($profilPelamar['tanggal_lahir'] ?? null) && filled($profilPelamar['jenis_kelamin'] ?? null) && filled($profilPelamar['domisili'] ?? null) && filled($profilPelamar['pendidikan_terakhir'] ?? null) && filled($profilPelamar['pengalaman_kerja'] ?? null) && filled($profilPelamar['keahlian'] ?? null))

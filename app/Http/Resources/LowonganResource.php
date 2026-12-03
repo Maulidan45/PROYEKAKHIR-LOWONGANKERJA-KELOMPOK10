@@ -34,8 +34,6 @@ class LowonganResource extends JsonResource
             'diposting_relatif' => $this->created_at?->locale('id')->diffForHumans() ?? 'Baru saja',
             'detail_url' => route('lowongan.show', $this->id),
             'lamar_url' => route('lamaran.create', $this->id),
-            'sumber' => $this->sumber ?? 'internal',
-            'sumber_url' => $this->sumber_url,
             'deskripsi' => $this->deskripsi,
             'aktif' => $this->aktif,
             'status' => $this->statusLowongan(),

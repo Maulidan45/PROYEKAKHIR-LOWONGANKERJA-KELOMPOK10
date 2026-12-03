@@ -39,10 +39,6 @@ return [
         'base_url' => env('WILAYAH_API_URL', 'https://www.emsifa.com/api-wilayah-indonesia/api'),
     ],
 
-    'remotive' => [
-        'base_url' => env('REMOTIVE_API_URL', 'https://remotive.com/api'),
-    ],
-
     'paymenku' => [
         'base_url' => env('PAYMENKU_BASE_URL', 'https://paymenku.com/api/v1'),
         'api_key' => env('PAYMENKU_API_KEY'),

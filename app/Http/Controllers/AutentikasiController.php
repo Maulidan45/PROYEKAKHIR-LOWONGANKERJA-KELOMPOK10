@@ -76,26 +76,24 @@ class AutentikasiController extends Controller
      *
      * @var list<string>
      */
-    private const KOLOM_KARTU = ['id', 'kategori_id', 'perusahaan_id', 'judul', 'lokasi', 'tipe_kerja', 'gaji_min', 'gaji_max', 'sumber', 'eksternal_id', 'iklan_sampai', 'iklan_paket', 'created_at'];
+    private const KOLOM_KARTU = ['id', 'kategori_id', 'perusahaan_id', 'judul', 'lokasi', 'tipe_kerja', 'gaji_min', 'gaji_max', 'iklan_sampai', 'iklan_paket', 'created_at'];
 
     /**
-     * Data pendukung katalog (kategori, provinsi, negara) yang jarang berubah sehingga aman di-cache.
+     * Data pendukung katalog (kategori, provinsi) yang jarang berubah sehingga aman di-cache.
      * Model disimpan sebagai array murni agar aman di-serialize, lalu di-hydrate kembali menjadi Collection.
      *
-     * @return array{daftarKategori: Collection<int, Kategori>, daftarProvinsi: list<array{id: string, nama: string}>, daftarNegara: list<array{id: string, nama: string, kata_kunci: list<string>}>}
+     * @return array{daftarKategori: Collection<int, Kategori>, daftarProvinsi: list<array{id: string, nama: string}>}
      */
     public static function dataPendukungKatalog(WilayahService $wilayah): array
     {
-        $pendukung = Cache::remember('katalog.pendukung.v3', now()->addHours(6), static fn (): array => [
+        $pendukung = Cache::remember('katalog.pendukung.v4', now()->addHours(6), static fn (): array => [
             'daftarKategori' => Kategori::orderBy('nama')->get(['id', 'nama'])->map(fn (Kategori $k): array => ['id' => $k->id, 'nama' => $k->nama])->all(),
             'daftarProvinsi' => $wilayah->daftarProvinsi(),
-            'daftarNegara' => $wilayah->daftarNegaraTersedia(Lowongan::terbuka()->pluck('lokasi')),
         ]);
 
         return [
             'daftarKategori' => Kategori::hydrate($pendukung['daftarKategori']),
             'daftarProvinsi' => $pendukung['daftarProvinsi'],
-            'daftarNegara' => $pendukung['daftarNegara'],
         ];
     }
 
@@ -108,7 +106,7 @@ class AutentikasiController extends Controller
             'kata_kunci' => ['nullable', 'string', 'max:150', 'not_regex:/<\s*script\b/i'],
             'kategori' => ['nullable', 'integer', 'exists:kategoris,id'],
             'tipe' => ['nullable', 'in:Penuh waktu,Paruh waktu,Magang,Jarak jauh'],
-            'wilayah' => ['nullable', 'string', 'max:20', 'regex:/^(\d+|n-[a-z-]+)$/'],
+            'wilayah' => ['nullable', 'string', 'max:20', 'regex:/^\d+$/'],
             'provinsi' => ['nullable', 'string', 'max:10', 'regex:/^\d+$/'],
             'lokasi' => ['nullable', 'string', 'max:100'],
             'gaji_min' => ['nullable', 'integer', 'min:0', 'max:1000000000'],

@@ -30,9 +30,6 @@
                             'bg-slate-100 text-slate-600' => $statusLowongan === 'Ditutup',
                         ])>{{ $statusLowongan }}</span>
                         <span class="rounded-full bg-[#E0F2FE] px-3 py-1 text-xs font-semibold text-[#007AFF]">{{ $lowongan->kategori->nama }}</span>
-                        @if ($lowongan->adalahEksternal())
-                            <span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-800">Eksternal · Remotive</span>
-                        @endif
                     </div>
                     <h2 class="mt-2.5 truncate text-base font-bold text-slate-900">{{ $lowongan->judul }}</h2>
                     <p class="mt-0.5 truncate text-sm text-slate-600">{{ $lowongan->perusahaan->name }} &middot; {{ $lowongan->lokasi }} &middot; {{ $lowongan->tipe_kerja }}</p>

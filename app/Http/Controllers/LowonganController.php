@@ -24,7 +24,7 @@ class LowonganController extends Controller
         ]);
 
         $kueri = Lowongan::query()
-            ->select(['id', 'kategori_id', 'perusahaan_id', 'judul', 'lokasi', 'tipe_kerja', 'gaji_min', 'gaji_max', 'batas_lamaran', 'deskripsi', 'aktif', 'sumber', 'sumber_url', 'created_at'])
+            ->select(['id', 'kategori_id', 'perusahaan_id', 'judul', 'lokasi', 'tipe_kerja', 'gaji_min', 'gaji_max', 'batas_lamaran', 'deskripsi', 'aktif', 'created_at'])
             ->with(['kategori:id,nama', 'perusahaan:id,name'])
             ->withCount('lamarans')
             ->latest();

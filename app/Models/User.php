@@ -45,8 +45,7 @@ class User extends Authenticatable
     /**
      * URL foto profil yang siap dipakai di <img src>.
      *
-     * Menangani tiga bentuk nilai kolom foto_profil_path:
-     *  - URL eksternal (mis. logo Remotive) -> dipakai apa adanya.
+     * Menangani dua bentuk nilai kolom foto_profil_path:
      *  - Path di disk Supabase (foto-profil/...) -> URL publik bucket Supabase.
      *  - Path di disk lokal lama (storage/...) -> /storage/{path} (fallback migrasi).
      *

@@ -75,10 +75,6 @@ class LamaranController extends Controller
                 ->withErrors(['lamaran' => 'Lowongan ini sudah ditutup atau melewati batas lamaran.']);
         }
 
-        if ($lowongan->adalahEksternal() && $lowongan->sumber_url) {
-            return redirect()->away($lowongan->sumber_url);
-        }
-
         $lamaranAda = $lowongan->lamarans()->where('pelamar_id', $permintaan->user()->id)->first();
         if ($lamaranAda) {
             return redirect()->route('lamaran.show', $lamaranAda)
@@ -99,7 +95,6 @@ class LamaranController extends Controller
     public function store(StoreLamaranRequest $permintaan, Lowongan $lowongan): RedirectResponse
     {
         abort_unless($lowongan->masihMenerimaLamaran(), 422, 'Lowongan tidak menerima lamaran.');
-        abort_if($lowongan->adalahEksternal(), 422, 'Lowongan eksternal dilamar melalui situs sumber.');
 
         $valid = $permintaan->validated();
         $pengguna = $permintaan->user();

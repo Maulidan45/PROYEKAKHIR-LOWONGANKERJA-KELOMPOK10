@@ -35,8 +35,6 @@
                     'waktu' => $lowongan->created_at->locale('id')->diffForHumans(),
                     'batas' => $lowongan->batas_lamaran ? $lowongan->batas_lamaran->locale('id')->translatedFormat('d M Y') : 'Tidak ditentukan',
                     'deskripsi' => strip_tags((string) $lowongan->deskripsi),
-                    'eksternal' => $lowongan->adalahEksternal(),
-                    'sumber_url' => $lowongan->sumber_url,
                 ];
             @endphp
             <article class="flex flex-col justify-between rounded-3xl border-[1.5px] border-slate-200/90 bg-white/80 p-5 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.1)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:shadow-xl sm:rounded-[28px] sm:p-6">
