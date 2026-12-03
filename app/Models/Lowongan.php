@@ -43,7 +43,7 @@ class Lowongan extends Model
     }
 
     /**
-     * Saring lowongan berdasarkan kata kunci, kategori, tipe kerja, provinsi, dan lokasi.
+     * Saring lowongan berdasarkan kata kunci, kategori, tipe kerja, wilayah (provinsi/negara), dan lokasi.
      *
      * @param  array<string, mixed>  $penyaring
      */
@@ -63,29 +63,14 @@ class Lowongan extends Model
         $kueri->when($penyaring['gaji_min'] ?? null, fn (Builder $kueri, mixed $gajiMin) => $kueri->where('gaji_max', '>=', (int) $gajiMin));
 
         $lokasi = trim((string) ($penyaring['lokasi'] ?? ''));
-        $provinsi = trim((string) ($penyaring['provinsi'] ?? ''));
+        $wilayahLayanan = $wilayah ?? app(WilayahService::class);
 
         if ($lokasi !== '') {
-            $wilayahLayanan = $wilayah ?? app(WilayahService::class);
             $kataLokasi = $wilayahLayanan->bersihkanAwalanWilayah($lokasi);
             $kueri->whereRaw('lower(lokasi) like ?', ['%'.mb_strtolower($kataLokasi).'%']);
-        } elseif ($provinsi !== '') {
-            $wilayahLayanan = $wilayah ?? app(WilayahService::class);
-            $kataWilayah = $wilayahLayanan->kataKunciWilayahProvinsi($provinsi);
-
-            if ($kataWilayah !== []) {
-                $kueri->where(function (Builder $bagian) use ($kataWilayah): void {
-                    foreach ($kataWilayah as $indeks => $namaWilayah) {
-                        $pola = '%'.mb_strtolower($namaWilayah).'%';
-                        if ($indeks === 0) {
-                            $bagian->whereRaw('lower(lokasi) like ?', [$pola]);
-                        } else {
-                            $bagian->orWhereRaw('lower(lokasi) like ?', [$pola]);
-                        }
-                    }
-                });
-            }
         }
+
+        $this->terapkanSaringanWilayah($kueri, $penyaring, $wilayahLayanan);
 
         $kueri->orderByRaw('CASE WHEN iklan_sampai IS NOT NULL AND iklan_sampai >= ? THEN 0 ELSE 1 END', [now()]);
 
@@ -96,6 +81,64 @@ class Lowongan extends Model
         };
 
         return $kueri;
+    }
+
+    /**
+     * Terapkan saringan wilayah: provinsi Indonesia (format "31") atau wilayah luar negeri (format "n-usa").
+     * Parameter "provinsi" lama tetap didukung agar URL yang sudah tersebar tidak rusak.
+     *
+     * @param  array<string, mixed>  $penyaring
+     */
+    private function terapkanSaringanWilayah(Builder $kueri, array $penyaring, WilayahService $wilayahLayanan): void
+    {
+        $wilayah = trim((string) ($penyaring['wilayah'] ?? ''));
+        $provinsiLama = trim((string) ($penyaring['provinsi'] ?? ''));
+
+        if ($provinsiLama !== '' && $wilayah === '') {
+            $wilayah = $provinsiLama;
+        }
+
+        if ($wilayah === '') {
+            return;
+        }
+
+        if (str_starts_with($wilayah, 'n-')) {
+            $kataKunci = $wilayahLayanan->kataKunciNegara(str_replace('n-', '', $wilayah));
+
+            if ($kataKunci === []) {
+                $kueri->whereRaw('1 = 0');
+
+                return;
+            }
+
+            $kueri->where(function (Builder $bagian) use ($kataKunci): void {
+                foreach ($kataKunci as $indeks => $kata) {
+                    $pola = '%'.mb_strtolower($kata).'%';
+                    if ($indeks === 0) {
+                        $bagian->whereRaw('lower(lokasi) like ?', [$pola]);
+                    } else {
+                        $bagian->orWhereRaw('lower(lokasi) like ?', [$pola]);
+                    }
+                }
+            });
+
+            return;
+        }
+
+        $kataWilayah = $wilayahLayanan->kataKunciWilayahProvinsi($wilayah);
+
+        if ($kataWilayah !== []) {
+            $kueri->where(function (Builder $bagian) use ($kataWilayah): void {
+                foreach ($kataWilayah as $indeks => $namaWilayah) {
+                    $pola = '%'.mb_strtolower($namaWilayah).'%';
+                    if ($indeks === 0) {
+                        $bagian->whereRaw('lower(lokasi) like ?', [$pola]);
+                    } else {
+                        $bagian->orWhereRaw('lower(lokasi) like ?', [$pola]);
+                    }
+                }
+            });
+        }
     }
 
     public function sedangDiiklankan(): bool

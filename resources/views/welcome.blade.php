@@ -9,7 +9,7 @@
                     Pakai <strong class="font-extrabold">lokerku</strong>
                 </h1>
 
-                <form class="rounded-2xl bg-white p-3.5 text-slate-900 shadow-lg sm:p-5 lg:mt-6" action="{{ route('home') }}" method="GET" role="search" aria-label="Cari lowongan" autocomplete="off" data-pencarian-langsung data-api-lowongan="{{ route('api.v1.lowongan.index') }}" data-api-kabupaten="{{ route('api.v1.wilayah.kabupaten') }}" data-home-url="{{ route('home') }}">
+                <form class="rounded-2xl bg-white p-3.5 text-slate-900 shadow-lg sm:p-5 lg:mt-6" action="{{ route('home') }}" method="GET" role="search" aria-label="Cari lowongan" autocomplete="off" data-pencarian-langsung data-api-lowongan="{{ route('api.v1.lowongan.index') }}" data-home-url="{{ route('home') }}">
                     <!-- Keyword Row -->
                     <div class="flex items-center gap-2">
                         <div class="flex-1">
@@ -21,47 +21,41 @@
                         </button>
                     </div>
 
-                    <!-- Location & Category Filters Row -->
-                    <div class="mt-2.5 grid grid-cols-2 gap-2 sm:mt-3 sm:grid-cols-3 sm:gap-2.5">
-                        <label class="flex h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-700 focus-within:border-[#0888E8] sm:h-11 sm:px-3" for="pilih-provinsi">
-                            <svg class="size-3.5 shrink-0 text-slate-500 sm:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 10c0 5.5-7 11-7 11S5 15.5 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></svg>
-                            <span class="teks-tersembunyi">Pilih provinsi</span>
-                            <select id="pilih-provinsi" name="provinsi" aria-label="Pilih provinsi" class="h-full w-full !min-h-0 !border-0 !bg-transparent !p-0 text-[11px] font-medium text-slate-700 focus:outline-none sm:text-xs">
-                                <option value="">Semua provinsi</option>
-                                @foreach ($daftarProvinsi as $provinsiTersedia)
-                                    <option value="{{ $provinsiTersedia['id'] }}" @selected($provinsi === $provinsiTersedia['id'])>{{ $provinsiTersedia['nama'] }}</option>
-                                @endforeach
-                            </select>
-                        </label>
-
-                        <label class="flex h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-700 focus-within:border-[#0888E8] sm:h-11 sm:px-3" for="pilih-lokasi">
-                            <svg class="size-3.5 shrink-0 text-slate-500 sm:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 10c0 5.5-7 11-7 11S5 15.5 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></svg>
-                            <span class="teks-tersembunyi">Cari lokasi</span>
-                            <select id="pilih-lokasi" name="lokasi" aria-label="Cari lokasi" class="h-full w-full !min-h-0 !border-0 !bg-transparent !p-0 text-[11px] font-medium text-slate-700 focus:outline-none sm:text-xs">
-                                <option value="">{{ $provinsi !== '' ? 'Semua kota/kabupaten' : 'Cari lokasi' }}</option>
-                                @if ($provinsi !== '')
-                                    @foreach ($daftarKabupaten as $kabupatenTersedia)
-                                        <option value="{{ $kabupatenTersedia['nama'] }}" @selected($lokasi === $kabupatenTersedia['nama'])>{{ $kabupatenTersedia['nama'] }}</option>
-                                    @endforeach
-                                @else
-                                    @foreach ($daftarLokasi as $lokasiTersedia)
-                                        <option value="{{ $lokasiTersedia }}" @selected($lokasi === $lokasiTersedia)>{{ $lokasiTersedia }}</option>
-                                    @endforeach
+                    <!-- Provinsi & Kategori Filter Row -->
+                    <div class="mt-2.5 grid grid-cols-1 gap-2 sm:mt-3 sm:grid-cols-2 sm:gap-2.5">
+                        <label class="flex h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-700 focus-within:border-[#0888E8] sm:h-11 sm:px-3" for="pilih-wilayah">
+                            <svg class="size-3.5 shrink-0 text-slate-500 sm:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 10c0 5.5-7 11-7 11S5 15.5 5 10a7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></svg>
+                            <span class="teks-tersembunyi">Pilih lokasi</span>
+                            <select id="pilih-wilayah" name="wilayah" aria-label="Pilih lokasi" class="h-full w-full !min-h-0 !border-0 !bg-transparent !p-0 text-[11px] font-medium text-slate-700 focus:outline-none sm:text-xs">
+                                <option value="">Semua lokasi</option>
+                                @if ($daftarNegara !== [])
+                                    <optgroup label="Luar negeri / Remote">
+                                        @foreach ($daftarNegara as $negara)
+                                            <option value="n-{{ $negara['id'] }}" @selected($wilayah === 'n-'.$negara['id'])>{{ $negara['nama'] }}</option>
+                                        @endforeach
+                                    </optgroup>
                                 @endif
+                                <optgroup label="Indonesia">
+                                    @foreach ($daftarProvinsi as $provinsiTersedia)
+                                        <option value="{{ $provinsiTersedia['id'] }}" @selected($wilayah === $provinsiTersedia['id'])>{{ $provinsiTersedia['nama'] }}</option>
+                                    @endforeach
+                                </optgroup>
                             </select>
                         </label>
 
-                        <label class="col-span-2 flex h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-700 focus-within:border-[#0888E8] sm:col-span-1 sm:h-11 sm:px-3" for="pilih-kategori">
+                        <label class="flex h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-700 focus-within:border-[#0888E8] sm:h-11 sm:px-3" for="pilih-kategori">
                             <svg class="size-3.5 shrink-0 text-slate-500 sm:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5h6v2M4 12h16M10 15h4"/></svg>
                             <span class="teks-tersembunyi">Cari kategori</span>
                             <select id="pilih-kategori" name="kategori" aria-label="Cari kategori" class="h-full w-full !min-h-0 !border-0 !bg-transparent !p-0 text-[11px] font-medium text-slate-700 focus:outline-none sm:text-xs">
-                                <option value="">Cari kategori</option>
+                                <option value="">Semua kategori</option>
                                 @foreach ($daftarKategori as $kategoriTersedia)
                                     <option value="{{ $kategoriTersedia->id }}" @selected($kategori === (string) $kategoriTersedia->id)>{{ $kategoriTersedia->nama }}</option>
                                 @endforeach
                             </select>
                         </label>
                     </div>
+
+                    <p class="teks-tersembunyi" data-status-pencarian role="status" aria-live="polite"></p>
 
                     <input type="hidden" name="tipe" value="{{ $tipe }}">
                     <input type="hidden" name="gaji_min" value="{{ $gajiMin }}">
@@ -106,13 +100,13 @@
                     'shrink-0 whitespace-nowrap rounded-lg border px-3.5 py-2 text-xs font-semibold transition',
                     'border-[#0888E8] bg-[#EBF5FF] text-[#0888E8]' => $kategori === '',
                     'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50' => $kategori !== '',
-                ]) href="{{ route('home', array_filter(['kata_kunci' => $cari, 'lokasi' => $lokasi, 'tipe' => $tipe])) }}">Semua</a>
+                ]) href="{{ route('home', array_filter(['kata_kunci' => $cari, 'wilayah' => $wilayah, 'tipe' => $tipe])) }}">Semua</a>
                 @foreach ($daftarKategori->take(5) as $kategoriTersedia)
                     <a @class([
                         'shrink-0 whitespace-nowrap rounded-lg border px-3.5 py-2 text-xs font-semibold transition',
                         'border-[#0888E8] bg-[#EBF5FF] text-[#0888E8]' => $kategori === (string) $kategoriTersedia->id,
                         'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50' => $kategori !== (string) $kategoriTersedia->id,
-                    ]) href="{{ route('home', array_filter(['kategori' => $kategoriTersedia->id, 'kata_kunci' => $cari, 'lokasi' => $lokasi, 'tipe' => $tipe])) }}" @if ($kategori === (string) $kategoriTersedia->id) aria-current="page" @endif>{{ $kategoriTersedia->nama }}</a>
+                    ]) href="{{ route('home', array_filter(['kategori' => $kategoriTersedia->id, 'kata_kunci' => $cari, 'wilayah' => $wilayah, 'tipe' => $tipe])) }}" @if ($kategori === (string) $kategoriTersedia->id) aria-current="page" @endif>{{ $kategoriTersedia->nama }}</a>
                 @endforeach
                 @if ($daftarKategori->count() > 5)
                     <details class="relative">
@@ -122,14 +116,14 @@
                         </summary>
                         <div class="absolute left-0 z-20 mt-1.5 w-60 rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg">
                             @foreach ($daftarKategori->skip(5) as $kategoriTersedia)
-                                <a class="block rounded-md px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0888E8]" href="{{ route('home', array_filter(['kategori' => $kategoriTersedia->id, 'kata_kunci' => $cari, 'lokasi' => $lokasi, 'tipe' => $tipe])) }}">{{ $kategoriTersedia->nama }}</a>
+                                <a class="block rounded-md px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0888E8]" href="{{ route('home', array_filter(['kategori' => $kategoriTersedia->id, 'kata_kunci' => $cari, 'wilayah' => $wilayah, 'tipe' => $tipe])) }}">{{ $kategoriTersedia->nama }}</a>
                             @endforeach
                         </div>
                     </details>
                 @endif
             </nav>
 
-            <p class="mt-3 text-xs font-medium text-slate-600" data-penyaring-aktif @if (! (filled($cari) || filled($kategori) || filled($provinsi) || filled($lokasi) || filled($tipe) || filled($gajiMin) || $urutkan !== 'terbaru')) hidden @endif>
+            <p class="mt-3 text-xs font-medium text-slate-600" data-penyaring-aktif @if (! (filled($cari) || filled($kategori) || filled($wilayah) || filled($tipe) || filled($gajiMin) || $urutkan !== 'terbaru')) hidden @endif>
                 Filter sedang diterapkan. <a class="font-semibold text-[#0888E8] hover:underline" href="{{ route('home') }}">Hapus semua filter</a>
             </p>
 
@@ -141,10 +135,8 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex min-w-0 items-start gap-3">
                                     @php
-                                        $fotoPt = $lowongan->perusahaan->foto_profil_path;
-                                        $logoUrl = $fotoPt
-                                            ? (str_starts_with($fotoPt, 'http') ? $fotoPt : asset('storage/' . $fotoPt))
-                                            : ($lowongan->sumber === 'remotive' && str_starts_with((string) $lowongan->eksternal_id, 'remotive-')
+                                        $logoUrl = $lowongan->perusahaan->fotoProfilUrl
+                                            ?? ($lowongan->sumber === 'remotive' && str_starts_with((string) $lowongan->eksternal_id, 'remotive-')
                                                 ? 'https://remotive.com/job/' . substr((string) $lowongan->eksternal_id, 9) . '/logo'
                                                 : null);
                                     @endphp
@@ -215,7 +207,7 @@
                 @endforelse
             </div>
 
-            <div class="mt-8">{{ $daftarLowongan->links() }}</div>
+            <div class="paginasi-katalog">{{ $daftarLowongan->links() }}</div>
         </div>
     </section>
 </x-layout>

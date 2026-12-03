@@ -216,8 +216,7 @@ const formulirPencarian = document.querySelector('[data-pencarian-langsung]');
 
 if (formulirPencarian) {
     const inputKataKunci = formulirPencarian.querySelector('#kata-kunci');
-    const pilihProvinsi = formulirPencarian.querySelector('#pilih-provinsi');
-    const pilihLokasi = formulirPencarian.querySelector('#pilih-lokasi');
+    const pilihWilayah = formulirPencarian.querySelector('#pilih-wilayah');
     const pilihKategori = formulirPencarian.querySelector('#pilih-kategori');
     const inputTipeTersembunyi = formulirPencarian.querySelector('input[name="tipe"]');
     const inputGajiTersembunyi = formulirPencarian.querySelector('input[name="gaji_min"]');
@@ -229,18 +228,19 @@ if (formulirPencarian) {
     const daftarLowonganEl = document.querySelector('[data-daftar-lowongan]');
     const jumlahHasilEl = document.querySelector('[data-jumlah-hasil]');
     const penyaringAktifEl = document.querySelector('[data-penyaring-aktif]');
+    const statusPencarianEl = formulirPencarian.querySelector('[data-status-pencarian]');
+    const tombolCariEl = formulirPencarian.querySelector('button[type="submit"]');
     const paginasiEl = document.querySelector('.paginasi-katalog');
 
     const apiLowonganUrl = formulirPencarian.dataset.apiLowongan;
-    const apiKabupatenUrl = formulirPencarian.dataset.apiKabupaten;
     const homeUrl = formulirPencarian.dataset.homeUrl;
     const bisaLamar = daftarLowonganEl?.dataset.bisaLamar === '1';
     const csrfToken = daftarLowonganEl?.dataset.csrf ?? '';
     const formatRupiah = new Intl.NumberFormat('id-ID');
 
     let pengontrolLowongan = null;
-    let pengontrolWilayah = null;
     let pengaturWaktuKetik = null;
+    const cacheHasil = new Map();
 
     const buatSvg = (atribut, jalur) => {
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -350,8 +350,7 @@ if (formulirPencarian) {
     const kumpulkanParameter = () => {
         const params = new URLSearchParams();
         const kataKunci = inputKataKunci?.value.trim() ?? '';
-        const provinsi = pilihProvinsi?.value ?? '';
-        const lokasi = pilihLokasi?.value ?? '';
+        const wilayah = pilihWilayah?.value ?? '';
         const kategori = pilihKategori?.value ?? '';
         const tipe = pilihTipe?.value ?? inputTipeTersembunyi?.value ?? '';
         const gajiMin = pilihGaji?.value ?? inputGajiTersembunyi?.value ?? '';
@@ -360,11 +359,8 @@ if (formulirPencarian) {
         if (kataKunci) {
             params.set('kata_kunci', kataKunci);
         }
-        if (provinsi) {
-            params.set('provinsi', provinsi);
-        }
-        if (lokasi) {
-            params.set('lokasi', lokasi);
+        if (wilayah) {
+            params.set('wilayah', wilayah);
         }
         if (kategori) {
             params.set('kategori', kategori);
@@ -398,10 +394,21 @@ if (formulirPencarian) {
             inputUrutkanTersembunyi.value = pilihUrutkan.value;
         }
 
+        const kunciCache = params.toString();
+        const tersimpan = cacheHasil.get(kunciCache);
+        if (tersimpan) {
+            tampilkanHasil(tersimpan, params);
+            return;
+        }
+
         pengontrolLowongan?.abort();
         pengontrolLowongan = new AbortController();
 
         daftarLowonganEl.setAttribute('aria-busy', 'true');
+        daftarLowonganEl.classList.add('opacity-60', 'pointer-events-none', 'transition-opacity', 'duration-150');
+        if (statusPencarianEl) {
+            statusPencarianEl.textContent = 'Sedang memuat lowongan…';
+        }
 
         try {
             const url = `${apiLowonganUrl}?${params.toString()}`;
@@ -411,121 +418,119 @@ if (formulirPencarian) {
             });
 
             if (!respons.ok) {
-                return;
+                throw new Error(`HTTP ${respons.status}`);
             }
 
             const hasil = await respons.json();
             const daftar = Array.isArray(hasil.data) ? hasil.data : [];
             const total = hasil.meta?.total ?? daftar.length;
 
-            daftarLowonganEl.replaceChildren();
-
-            if (daftar.length === 0) {
-                const judulKosong = document.createElement('h3');
-                judulKosong.textContent = 'Belum ada lowongan yang sesuai dengan pencarianmu.';
-                const ketKosong = document.createElement('p');
-                ketKosong.textContent = 'Coba ubah kata kunci atau filter untuk melihat lowongan lainnya.';
-                const tautanSemua = document.createElement('a');
-                tautanSemua.className = 'tombol tombol-sekunder';
-                tautanSemua.href = homeUrl;
-                tautanSemua.textContent = 'Lihat semua lowongan';
-                daftarLowonganEl.append(judulKosong, ketKosong, tautanSemua);
-            } else {
-                daftar.forEach((item) => {
-                    daftarLowonganEl.appendChild(buatKartuLowongan(item));
-                });
+            cacheHasil.set(kunciCache, { daftar, total });
+            if (cacheHasil.size > 30) {
+                cacheHasil.delete(cacheHasil.keys().next().value);
             }
 
-            if (jumlahHasilEl) {
-                jumlahHasilEl.textContent = `${total} lowongan tersedia`;
-            }
-
-            if (penyaringAktifEl) {
-                penyaringAktifEl.hidden = params.toString() === '';
-            }
-
-            if (paginasiEl) {
-                paginasiEl.hidden = total <= daftar.length;
-            }
-
-            const alamatBaru = params.toString() ? `${homeUrl}?${params.toString()}` : homeUrl;
-            window.history.replaceState(null, '', alamatBaru);
+            tampilkanHasil({ daftar, total }, params);
         } catch (kesalahan) {
-            if (kesalahan.name !== 'AbortError') {
-                formulirPencarian.submit();
-            }
-        } finally {
-            daftarLowonganEl.removeAttribute('aria-busy');
-        }
-    };
-
-    const muatKabupaten = async (provinsiId) => {
-        if (!pilihLokasi || !apiKabupatenUrl) {
-            return;
-        }
-
-        pengontrolWilayah?.abort();
-        pengontrolWilayah = new AbortController();
-
-        pilihLokasi.replaceChildren();
-        const opsiAwal = document.createElement('option');
-        opsiAwal.value = '';
-
-        if (!provinsiId) {
-            opsiAwal.textContent = 'Pilih kota/kabupaten';
-            pilihLokasi.appendChild(opsiAwal);
-            return;
-        }
-
-        opsiAwal.textContent = 'Memuat kota/kabupaten...';
-        pilihLokasi.appendChild(opsiAwal);
-        pilihLokasi.disabled = true;
-
-        try {
-            const respons = await fetch(`${apiKabupatenUrl}?provinsi_id=${encodeURIComponent(provinsiId)}`, {
-                headers: { Accept: 'application/json' },
-                signal: pengontrolWilayah.signal,
-            });
-
-            if (!respons.ok) {
-                opsiAwal.textContent = 'Semua kota/kabupaten';
+            if (kesalahan.name === 'AbortError') {
                 return;
             }
 
-            const hasil = await respons.json();
-            const daftar = Array.isArray(hasil.data) ? hasil.data : [];
-
-            pilihLokasi.replaceChildren();
-            const opsiSemua = document.createElement('option');
-            opsiSemua.value = '';
-            opsiSemua.textContent = 'Semua kota/kabupaten';
-            pilihLokasi.appendChild(opsiSemua);
-
-            daftar.forEach((kab) => {
-                const opsi = document.createElement('option');
-                opsi.value = kab.nama;
-                opsi.textContent = kab.nama;
-                pilihLokasi.appendChild(opsi);
-            });
-        } catch (kesalahan) {
-            if (kesalahan.name !== 'AbortError') {
-                opsiAwal.textContent = 'Semua kota/kabupaten';
+            if (statusPencarianEl) {
+                statusPencarianEl.textContent = 'Gagal memuat lowongan. Mencoba ulang dengan halaman penuh…';
             }
+
+            formulirPencarian.submit();
         } finally {
-            pilihLokasi.disabled = false;
+            daftarLowonganEl.removeAttribute('aria-busy');
+            daftarLowonganEl.classList.remove('opacity-60', 'pointer-events-none');
         }
     };
 
-    pilihProvinsi?.addEventListener('change', async () => {
-        await muatKabupaten(pilihProvinsi.value);
-        await perbaruiLowongan();
-    });
+    const tampilkanHasil = ({ daftar, total }, params) => {
+        const kunciParams = params.toString();
 
-    pilihLokasi?.addEventListener('change', perbaruiLowongan);
+        daftarLowonganEl.replaceChildren();
+
+        if (daftar.length === 0) {
+            const kosong = document.createElement('div');
+            kosong.className = 'col-span-full rounded-xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center';
+            const judulKosong = document.createElement('h3');
+            judulKosong.className = 'text-base font-bold text-slate-900';
+            judulKosong.textContent = 'Belum ada lowongan yang sesuai dengan pencarianmu.';
+            const ketKosong = document.createElement('p');
+            ketKosong.className = 'mt-1 text-sm text-slate-600';
+            ketKosong.textContent = 'Coba ubah kata kunci atau filter untuk melihat lowongan lainnya.';
+            const tautanSemua = document.createElement('a');
+            tautanSemua.className = 'mt-4 inline-flex items-center justify-center rounded-lg bg-[#0888E8] px-5 py-2 text-xs font-semibold !text-white transition hover:bg-[#0670C2]';
+            tautanSemua.href = homeUrl;
+            tautanSemua.textContent = 'Lihat semua lowongan';
+            kosong.append(judulKosong, ketKosong, tautanSemua);
+            daftarLowonganEl.appendChild(kosong);
+        } else {
+            daftar.forEach((item) => {
+                daftarLowonganEl.appendChild(buatKartuLowongan(item));
+            });
+        }
+
+        if (jumlahHasilEl) {
+            jumlahHasilEl.textContent = `${total} lowongan tersedia`;
+        }
+
+        if (penyaringAktifEl) {
+            penyaringAktifEl.hidden = kunciParams === '';
+        }
+
+        if (paginasiEl) {
+            paginasiEl.hidden = total <= daftar.length;
+        }
+
+        if (statusPencarianEl) {
+            statusPencarianEl.textContent = `${total} lowongan ditemukan.`;
+        }
+
+        const alamatBaru = kunciParams ? `${homeUrl}?${kunciParams}` : homeUrl;
+        window.history.replaceState(null, '', alamatBaru);
+    };
+
+    pilihWilayah?.addEventListener('change', perbaruiLowongan);
     pilihKategori?.addEventListener('change', perbaruiLowongan);
     pilihTipe?.addEventListener('change', perbaruiLowongan);
     pilihGaji?.addEventListener('change', perbaruiLowongan);
     pilihUrutkan?.addEventListener('change', perbaruiLowongan);
+
+    // Tab kategori & "Hapus semua filter": jangan reload halaman penuh (lambat),
+    // cukup sinkronkan dropdown lalu ambil hasil lewat API.
+    const tautanKatalog = document.querySelectorAll('a[href^="' + homeUrl + '"]');
+    tautanKatalog.forEach((tautan) => {
+        const url = new URL(tautan.href, window.location.origin);
+        const diDalamKatalog = Boolean(tautan.closest('nav[aria-label="Kategori lowongan"]') || tautan.closest('[data-penyaring-aktif]'));
+        if (!diDalamKatalog) {
+            return;
+        }
+
+        tautan.addEventListener('click', (kejadian) => {
+            kejadian.preventDefault();
+            const params = url.searchParams;
+
+            if (pilihWilayah) {
+                pilihWilayah.value = params.get('wilayah') ?? params.get('provinsi') ?? '';
+            }
+            if (pilihKategori) {
+                pilihKategori.value = params.get('kategori') ?? '';
+            }
+            if (inputKataKunci) {
+                inputKataKunci.value = params.get('kata_kunci') ?? '';
+            }
+            if (inputTipeTersembunyi) {
+                inputTipeTersembunyi.value = params.get('tipe') ?? '';
+            }
+
+            const target = document.getElementById('lowongan');
+            target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            perbaruiLowongan();
+        });
+    });
 
     inputKataKunci?.addEventListener('input', () => {
         window.clearTimeout(pengaturWaktuKetik);

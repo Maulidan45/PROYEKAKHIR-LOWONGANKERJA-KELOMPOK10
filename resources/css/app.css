@@ -83,6 +83,9 @@ input[type='radio'] { accent-color: var(--biru); width: 20px; height: 20px; flex
 .panel-autentikasi { width: min(100%, 760px); padding: 28px 32px; border: 1px solid var(--garis); border-radius: 12px; background: #fff; min-width: 0; }
 .panel-autentikasi-pendaftaran { width: min(100%, 960px); padding: 22px 28px; }
 .panel-autentikasi .label-bagian { color: #245b8f; margin-bottom: 12px; }
+.tautan-kembali-autentikasi { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 4px; color: var(--biru); font-size: .85rem; font-weight: 600; text-decoration: none; transition: color 150ms; }
+.tautan-kembali-autentikasi:hover { text-decoration: underline; }
+.tautan-kembali-autentikasi svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .panel-autentikasi h2 { font-size: 1.6rem; }
 .deskripsi-formulir { color: var(--redup); font-size: .9rem; margin-block: 8px 18px; }
 .formulir-autentikasi { display: flex; flex-direction: column; gap: 12px; }

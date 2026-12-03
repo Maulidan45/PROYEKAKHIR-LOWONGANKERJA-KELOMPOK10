@@ -1,6 +1,10 @@
 <x-layout :judul="($pendaftaran ? 'Daftar' : 'Masuk').' | Lokerku'" :halaman-autentikasi="true">
     <div class="pembungkus halaman-autentikasi-form">
         <section @class(['panel-autentikasi' => true, 'panel-autentikasi-pendaftaran' => $pendaftaran, 'panel-autentikasi-masuk' => ! $pendaftaran]) aria-labelledby="form-title">
+            <a class="tautan-kembali-autentikasi" href="{{ route('home') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                Kembali ke beranda
+            </a>
             <h2 id="form-title">{{ $pendaftaran ? 'Buat akun' : 'Selamat datang kembali' }}</h2>
             <p class="deskripsi-formulir">{{ $pendaftaran ? 'Lengkapi data untuk membuat akun kariermu.' : 'Masuk dengan email dan kata sandi yang terdaftar.' }}</p>
             @if ($errors->any())

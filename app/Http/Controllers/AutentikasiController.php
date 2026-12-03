@@ -7,11 +7,15 @@ use App\Models\Kategori;
 use App\Models\Lowongan;
 use App\Models\User;
 use App\Services\WilayahService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 
 class AutentikasiController extends Controller
@@ -68,6 +72,34 @@ class AutentikasiController extends Controller
     }
 
     /**
+     * Kolom lowongan yang benar-benar dipakai kartu katalog, agar data yang ditransfer minimal.
+     *
+     * @var list<string>
+     */
+    private const KOLOM_KARTU = ['id', 'kategori_id', 'perusahaan_id', 'judul', 'lokasi', 'tipe_kerja', 'gaji_min', 'gaji_max', 'sumber', 'eksternal_id', 'iklan_sampai', 'iklan_paket', 'created_at'];
+
+    /**
+     * Data pendukung katalog (kategori, provinsi, negara) yang jarang berubah sehingga aman di-cache.
+     * Model disimpan sebagai array murni agar aman di-serialize, lalu di-hydrate kembali menjadi Collection.
+     *
+     * @return array{daftarKategori: Collection<int, Kategori>, daftarProvinsi: list<array{id: string, nama: string}>, daftarNegara: list<array{id: string, nama: string, kata_kunci: list<string>}>}
+     */
+    public static function dataPendukungKatalog(WilayahService $wilayah): array
+    {
+        $pendukung = Cache::remember('katalog.pendukung.v3', now()->addHours(6), static fn (): array => [
+            'daftarKategori' => Kategori::orderBy('nama')->get(['id', 'nama'])->map(fn (Kategori $k): array => ['id' => $k->id, 'nama' => $k->nama])->all(),
+            'daftarProvinsi' => $wilayah->daftarProvinsi(),
+            'daftarNegara' => $wilayah->daftarNegaraTersedia(Lowongan::terbuka()->pluck('lokasi')),
+        ]);
+
+        return [
+            'daftarKategori' => Kategori::hydrate($pendukung['daftarKategori']),
+            'daftarProvinsi' => $pendukung['daftarProvinsi'],
+            'daftarNegara' => $pendukung['daftarNegara'],
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public static function dataKatalog(Request $permintaan, WilayahService $wilayah): array
@@ -76,6 +108,7 @@ class AutentikasiController extends Controller
             'kata_kunci' => ['nullable', 'string', 'max:150', 'not_regex:/<\s*script\b/i'],
             'kategori' => ['nullable', 'integer', 'exists:kategoris,id'],
             'tipe' => ['nullable', 'in:Penuh waktu,Paruh waktu,Magang,Jarak jauh'],
+            'wilayah' => ['nullable', 'string', 'max:20', 'regex:/^(\d+|n-[a-z-]+)$/'],
             'provinsi' => ['nullable', 'string', 'max:10', 'regex:/^\d+$/'],
             'lokasi' => ['nullable', 'string', 'max:100'],
             'gaji_min' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
@@ -83,30 +116,73 @@ class AutentikasiController extends Controller
         ]);
 
         $kueri = Lowongan::terbuka()
-            ->with(['kategori', 'perusahaan'])
-            ->withCount('lamarans')
+            ->select(self::KOLOM_KARTU)
+            ->with(['kategori:id,nama', 'perusahaan:id,name,foto_profil_path'])
             ->saring($penyaring, $wilayah);
 
-        $provinsiId = (string) ($penyaring['provinsi'] ?? '');
         $lowonganTersimpanIds = $permintaan->user()?->role === 'user'
             ? $permintaan->user()->lowonganTersimpan()->pluck('lowongan_id')->all()
             : [];
 
         return [
-            'daftarLowongan' => $kueri->paginate(12)->withQueryString(),
-            'daftarKategori' => Kategori::orderBy('nama')->get(),
-            'daftarProvinsi' => $wilayah->daftarProvinsi(),
-            'daftarKabupaten' => $provinsiId !== '' ? $wilayah->daftarKabupaten($provinsiId) : [],
-            'daftarLokasi' => Lowongan::terbuka()->distinct()->orderBy('lokasi')->pluck('lokasi'),
+            'daftarLowongan' => self::paginateDenganTotalTercache($kueri, $penyaring, $permintaan->query(), 12),
+            ...self::dataPendukungKatalog($wilayah),
             'lowonganTersimpanIds' => $lowonganTersimpanIds,
             'cari' => $penyaring['kata_kunci'] ?? '',
             'kategori' => (string) ($penyaring['kategori'] ?? ''),
             'tipe' => $penyaring['tipe'] ?? '',
-            'provinsi' => $provinsiId,
+            'wilayah' => (string) ($penyaring['wilayah'] ?? $penyaring['provinsi'] ?? ''),
             'lokasi' => $penyaring['lokasi'] ?? '',
             'gajiMin' => (string) ($penyaring['gaji_min'] ?? ''),
             'urutkan' => (string) ($penyaring['urutkan'] ?? 'terbaru'),
         ];
+    }
+
+    /**
+     * paginate() menjalankan COUNT(*) terpisah tiap request (~500 ms karena latensi ke database remote).
+     * Total per kombinasi filter di-cache singkat sehingga navigasi antar halaman tidak mengulang count.
+     *
+     * @param  array<string, mixed>  $penyaring
+     * @param  array<string, mixed>  $querystring
+     */
+    private static function paginateDenganTotalTercache(Builder $kueri, array $penyaring, array $querystring, int $perHalaman): LengthAwarePaginator
+    {
+        $kunciDasar = md5(json_encode(array_filter($penyaring, fn (mixed $v): bool => $v !== null && $v !== '')));
+        $halaman = LengthAwarePaginator::resolveCurrentPage('page');
+
+        $ambilHalaman = static function (int $nomor) use ($kueri, $perHalaman, $kunciDasar): Collection {
+            $data = Cache::remember("katalog.halaman.v2.{$kunciDasar}.{$nomor}", now()->addMinutes(2), static fn (): array => $kueri->forPage($nomor, $perHalaman)->get()
+                ->map(fn (Lowongan $l): array => [
+                    'lowongan' => $l->attributesToArray(),
+                    'kategori' => $l->kategori?->only(['id', 'nama']),
+                    'perusahaan' => $l->perusahaan?->only(['id', 'name', 'foto_profil_path']),
+                ])
+                ->all());
+
+            $koleksi = new Collection;
+            foreach ($data as $baris) {
+                $lowongan = (new Lowongan)->newFromBuilder($baris['lowongan']);
+                $lowongan->setRelation('kategori', $baris['kategori'] !== null ? (new Kategori)->newFromBuilder($baris['kategori']) : null);
+                $lowongan->setRelation('perusahaan', $baris['perusahaan'] !== null ? (new User)->newFromBuilder($baris['perusahaan']) : null);
+                $koleksi->push($lowongan);
+            }
+
+            return $koleksi;
+        };
+
+        $hasil = $ambilHalaman($halaman);
+
+        if ($hasil->isEmpty() && $halaman > 1) {
+            $halaman = 1;
+            $hasil = $ambilHalaman(1);
+        }
+
+        $total = Cache::remember("katalog.total.v2.{$kunciDasar}", now()->addMinutes(5), fn (): int => (clone $kueri)->toBase()->count());
+
+        return new LengthAwarePaginator($hasil, $total, $perHalaman, $halaman, [
+            'path' => LengthAwarePaginator::resolveCurrentPath(),
+            'query' => $querystring,
+        ]);
     }
 
     public function keluar(Request $permintaan): RedirectResponse
