@@ -19,8 +19,9 @@
         <div class="px-5 pb-5 sm:px-7 sm:pb-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-4">
-                    @if ($pengguna->foto_profil_path)
-                        <img src="{{ asset('storage/' . $pengguna->foto_profil_path) }}" alt="{{ $pengguna->name }}" class="-mt-10 size-18 shrink-0 rounded-2xl border-4 border-white bg-white object-cover shadow-md sm:-mt-12 sm:size-20">
+                    @if ($pengguna->fotoProfilUrl)
+                        <img src="{{ $pengguna->fotoProfilUrl }}" alt="{{ $pengguna->name }}" class="-mt-10 size-18 shrink-0 rounded-2xl border-4 border-white bg-white object-cover shadow-md sm:-mt-12 sm:size-20" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('grid');">
+                        <span class="-mt-10 hidden size-18 shrink-0 place-items-center rounded-2xl border-4 border-white bg-[#E0F2FE] text-xl font-extrabold text-[#007AFF] shadow-md sm:-mt-12 sm:size-20" aria-hidden="true">{{ mb_strtoupper(mb_substr($pengguna->name, 0, 1)) }}</span>
                     @else
                         <span class="-mt-10 grid size-18 shrink-0 place-items-center rounded-2xl border-4 border-white bg-[#E0F2FE] text-xl font-extrabold text-[#007AFF] shadow-md sm:-mt-12 sm:size-20">{{ mb_strtoupper(mb_substr($pengguna->name, 0, 1)) }}</span>
                     @endif
@@ -106,8 +107,9 @@
                             <div class="sm:col-span-2">
                                 <span class="mb-1.5 block text-xs font-bold text-slate-700">Logo / Foto Profil Perusahaan (JPG, PNG, WEBP, maks 2 MB)</span>
                                 <div class="flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-3.5">
-                                    @if ($pengguna->foto_profil_path)
-                                        <img src="{{ asset('storage/' . $pengguna->foto_profil_path) }}" alt="{{ $pengguna->name }}" class="size-14 rounded-2xl border border-slate-200 object-cover">
+                                    @if ($pengguna->fotoProfilUrl)
+                                        <img src="{{ $pengguna->fotoProfilUrl }}" alt="{{ $pengguna->name }}" class="size-14 rounded-2xl border border-slate-200 object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('grid');">
+                                        <span class="hidden size-14 place-items-center rounded-2xl bg-[#E0F2FE] text-lg font-extrabold text-[#007AFF]" aria-hidden="true">{{ mb_strtoupper(mb_substr($pengguna->name, 0, 1)) }}</span>
                                     @else
                                         <span class="grid size-14 place-items-center rounded-2xl bg-[#E0F2FE] text-lg font-extrabold text-[#007AFF]">{{ mb_strtoupper(mb_substr($pengguna->name, 0, 1)) }}</span>
                                     @endif

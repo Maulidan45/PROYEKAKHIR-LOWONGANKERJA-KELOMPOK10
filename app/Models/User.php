@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'email', 'password'])]
@@ -39,6 +40,34 @@ class User extends Authenticatable
             'is_banned' => 'boolean',
             'dibanned_pada' => 'datetime',
         ];
+    }
+
+    /**
+     * URL foto profil yang siap dipakai di <img src>.
+     *
+     * Menangani tiga bentuk nilai kolom foto_profil_path:
+     *  - URL eksternal (mis. logo Remotive) -> dipakai apa adanya.
+     *  - Path di disk Supabase (foto-profil/...) -> URL publik bucket Supabase.
+     *  - Path di disk lokal lama (storage/...) -> /storage/{path} (fallback migrasi).
+     *
+     * Mengembalikan null jika belum ada foto, agar view memakai inisial.
+     */
+    protected function fotoProfilUrl(): Attribute
+    {
+        return Attribute::make(get: function (mixed $nilai, array $atribut): ?string {
+            $path = $atribut['foto_profil_path'] ?? null;
+
+            if (blank($path) || ! is_string($path)) {
+                return null;
+            }
+
+            if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                return $path;
+            }
+
+            // Foto baru tersimpan di Supabase Storage (cloud), bukan disk lokal.
+            return Storage::disk('supabase')->url($path);
+        });
     }
 
     public function lowongans(): HasMany

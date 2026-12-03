@@ -73,10 +73,8 @@ class AkunController extends Controller
 
             $pengguna->fill(['name' => $data['name']]);
             if ($permintaan->hasFile('foto_profil')) {
-                if ($pengguna->foto_profil_path) {
-                    Storage::disk('public')->delete($pengguna->foto_profil_path);
-                }
-                $pengguna->foto_profil_path = $permintaan->file('foto_profil')->store('foto-profil', 'public');
+                $this->hapusFotoProfilLama($pengguna);
+                $pengguna->foto_profil_path = $permintaan->file('foto_profil')->store('/', 'supabase');
             }
 
             $profilLama = $pengguna->profil_pendaftaran ?? [];
@@ -129,10 +127,8 @@ class AkunController extends Controller
         );
 
         if ($permintaan->hasFile('foto_profil')) {
-            if ($pengguna->foto_profil_path) {
-                Storage::disk('public')->delete($pengguna->foto_profil_path);
-            }
-            $pengguna->foto_profil_path = $permintaan->file('foto_profil')->store('foto-profil', 'public');
+            $this->hapusFotoProfilLama($pengguna);
+            $pengguna->foto_profil_path = $permintaan->file('foto_profil')->store('/', 'supabase');
         }
 
         if ($permintaan->hasFile('dokumen_legalitas')) {
@@ -255,6 +251,29 @@ class AkunController extends Controller
         $permintaan->session()->regenerate();
 
         return redirect()->route('akun.edit')->with('status', 'Kata sandi berhasil diperbarui.');
+    }
+
+    /**
+     * Hapus foto profil lama sebelum diganti. Foto bisa berada di disk Supabase (baru),
+     * disk lokal publik (data lama sebelum migrasi), atau URL eksternal (tidak dihapus).
+     */
+    private function hapusFotoProfilLama(User $pengguna): void
+    {
+        $path = $pengguna->foto_profil_path;
+
+        if (blank($path) || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return;
+        }
+
+        if (Storage::disk('supabase')->exists($path)) {
+            Storage::disk('supabase')->delete($path);
+
+            return;
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     /** @return array<string, string> */

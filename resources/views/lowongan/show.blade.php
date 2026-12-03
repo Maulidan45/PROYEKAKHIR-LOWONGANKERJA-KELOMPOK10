@@ -174,8 +174,9 @@
             <aside class="kolom-profil-pt" id="profil-perusahaan" aria-label="Profil perusahaan">
                 <section class="kartu-profil-pt">
                     <div class="kepala-profil-pt">
-                        @if ($lowongan->perusahaan->foto_profil_path)
-                            <img src="{{ asset('storage/' . $lowongan->perusahaan->foto_profil_path) }}" alt="{{ $lowongan->perusahaan->name }}" class="size-14 shrink-0 rounded-2xl border border-slate-200 object-cover">
+                        @if ($lowongan->perusahaan->fotoProfilUrl)
+                            <img src="{{ $lowongan->perusahaan->fotoProfilUrl }}" alt="{{ $lowongan->perusahaan->name }}" class="size-14 shrink-0 rounded-2xl border border-slate-200 object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+                            <span class="inisial-perusahaan inisial-pt-besar hidden" aria-hidden="true">{{ mb_strtoupper(mb_substr(str_replace('PT ', '', $lowongan->perusahaan->name), 0, 1)) }}</span>
                         @else
                             <span class="inisial-perusahaan inisial-pt-besar" aria-hidden="true">{{ mb_strtoupper(mb_substr(str_replace('PT ', '', $lowongan->perusahaan->name), 0, 1)) }}</span>
                         @endif

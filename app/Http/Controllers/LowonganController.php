@@ -67,7 +67,7 @@ class LowonganController extends Controller
 
         abort_unless($lowongan->masihMenerimaLamaran() || $bolehLihatAdminAtauPemilik, 404);
 
-        $lowongan->load(['kategori:id,nama', 'perusahaan:id,name,profil_pendaftaran,status_verifikasi']);
+        $lowongan->load(['kategori:id,nama', 'perusahaan:id,name,foto_profil_path,profil_pendaftaran,status_verifikasi']);
 
         $lamaranPengguna = $permintaan->user()?->role === 'user'
             ? $lowongan->lamarans()->where('pelamar_id', $permintaan->user()->id)->first()

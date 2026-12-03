@@ -60,6 +60,22 @@ return [
             'report' => false,
         ],
 
+        // Supabase Storage via protokol S3. Dipakai untuk foto profil agar file
+        // tersimpan di cloud (bukan disk lokal) dan bisa diakses semua anggota tim.
+        'supabase' => [
+            'driver' => 's3',
+            'key' => env('SUPABASE_S3_ACCESS_KEY_ID'),
+            'secret' => env('SUPABASE_S3_SECRET_ACCESS_KEY'),
+            'region' => env('SUPABASE_S3_REGION', 'ap-southeast-1'),
+            'bucket' => env('SUPABASE_S3_BUCKET', 'foto-profil'),
+            'endpoint' => env('SUPABASE_S3_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            // URL publik bucket (bucket harus diset public di dashboard Supabase).
+            'url' => rtrim(env('SUPABASE_URL', 'https://YOUR_PROJECT_REF.supabase.co'), '/').'/storage/v1/object/public/'.env('SUPABASE_S3_BUCKET', 'foto-profil'),
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*

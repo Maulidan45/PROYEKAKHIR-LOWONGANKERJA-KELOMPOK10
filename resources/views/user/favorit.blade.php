@@ -6,10 +6,8 @@
                     <div class="flex items-start justify-between gap-1.5 sm:gap-2.5">
                         <div class="flex min-w-0 items-center gap-2 sm:gap-2.5">
                             @php
-                                $fotoPt = $lowongan->perusahaan->foto_profil_path;
-                                $logoUrl = $fotoPt
-                                    ? (str_starts_with($fotoPt, 'http') ? $fotoPt : asset('storage/' . $fotoPt))
-                                    : ($lowongan->sumber === 'remotive' && str_starts_with((string) $lowongan->eksternal_id, 'remotive-')
+                                $logoUrl = $lowongan->perusahaan->fotoProfilUrl
+                                    ?? ($lowongan->sumber === 'remotive' && str_starts_with((string) $lowongan->eksternal_id, 'remotive-')
                                         ? 'https://remotive.com/job/' . substr((string) $lowongan->eksternal_id, 9) . '/logo'
                                         : null);
                             @endphp

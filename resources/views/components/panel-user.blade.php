@@ -43,8 +43,9 @@
                             @endif
                         </a>
                         <a class="flex items-center gap-2 rounded-full border border-slate-200/90 bg-white py-1 pl-1 pr-1 shadow-xs transition hover:border-[#007AFF]/40 sm:pr-3" href="{{ route('akun.edit') }}">
-                            @if ($pengguna->foto_profil_path)
-                                <img src="{{ asset('storage/' . $pengguna->foto_profil_path) }}" alt="{{ $pengguna->name }}" class="size-7 rounded-full object-cover">
+                            @if ($pengguna->fotoProfilUrl)
+                                <img src="{{ $pengguna->fotoProfilUrl }}" alt="{{ $pengguna->name }}" class="size-7 rounded-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('grid');">
+                                <span class="hidden size-7 place-items-center rounded-full bg-gradient-to-br from-[#007AFF] to-sky-400 text-xs font-bold text-white" aria-hidden="true">{{ $inisial }}</span>
                             @else
                                 <span class="grid size-7 place-items-center rounded-full bg-gradient-to-br from-[#007AFF] to-sky-400 text-xs font-bold text-white" aria-hidden="true">{{ $inisial }}</span>
                             @endif
