@@ -73,6 +73,10 @@ class JadwalWawancaraController extends Controller
                 'status' => 'Dijadwalkan',
             ]);
 
+            // Muat ulang status terkini dari database agar transisi riwayat akurat
+            // (instance $lamaran bisa saja sudah basi saat request ini berjalan).
+            $lamaran->refresh();
+
             if ($lamaran->status !== 'Wawancara') {
                 $statusLama = $lamaran->status;
                 $lamaran->update(['status' => 'Wawancara']);
@@ -97,16 +101,57 @@ class JadwalWawancaraController extends Controller
     {
         abort_unless($permintaan->user()->role === 'perusahaan' && $wawancara->perusahaan_id === $permintaan->user()->id, 403);
 
+        // Jadwal yang sudah selesai atau dibatalkan tidak dapat diubah lagi.
+        if (in_array($wawancara->status, ['Selesai', 'Dibatalkan'], true)) {
+            return back()->with('status', 'Jadwal yang sudah selesai atau dibatalkan tidak dapat diubah lagi.');
+        }
+
         $valid = $permintaan->validate([
-            'tanggal' => ['required', 'date'],
+            'tanggal' => ['required', 'date', 'after_or_equal:today'],
             'jam' => ['required', 'string', 'regex:/^\d{2}:\d{2}$/'],
             'tipe' => ['required', Rule::in(JadwalWawancara::TIPE)],
             'lokasi_atau_tautan' => ['required', 'string', 'max:500', 'not_regex:/\x00/'],
             'catatan' => ['nullable', 'string', 'max:1000', 'not_regex:/\x00/'],
             'status' => ['required', Rule::in(JadwalWawancara::STATUS)],
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'after_or_equal' => 'Tanggal wawancara minimal hari ini.',
+            'jam.regex' => 'Format jam harus JJ:MM (contoh 09:30).',
+        ], [
+            'tanggal' => 'Tanggal wawancara',
+            'jam' => 'Jam wawancara',
+            'tipe' => 'Tipe wawancara',
+            'lokasi_atau_tautan' => 'Lokasi atau tautan',
+            'catatan' => 'Pesan untuk pelamar',
+            'status' => 'Status wawancara',
         ]);
 
+        $jadwalBerubah = $wawancara->tanggal->toDateString() !== $valid['tanggal']
+            || $wawancara->jam !== $valid['jam']
+            || $wawancara->tipe !== $valid['tipe']
+            || $wawancara->lokasi_atau_tautan !== $valid['lokasi_atau_tautan'];
+
+        // Jika jadwal diubah (bukan dibatalkan/diselesaikan), tandai sebagai Diubah.
+        if ($jadwalBerubah && $valid['status'] === 'Dijadwalkan') {
+            $valid['status'] = 'Diubah';
+        }
+
         $wawancara->update($valid);
+
+        // Catat perubahan jadwal pada riwayat lamaran agar pelamar bisa melacak.
+        $lamaran = $wawancara->lamaran;
+        $lamaran->riwayats()->create([
+            'status_sebelumnya' => $lamaran->status,
+            'status_baru' => $lamaran->status,
+            'catatan' => match ($wawancara->status) {
+                'Dibatalkan' => 'Jadwal wawancara dibatalkan oleh perusahaan.',
+                'Selesai' => 'Wawancara telah dilaksanakan.',
+                'Diubah' => "Jadwal wawancara diubah menjadi {$valid['tanggal']} pukul {$valid['jam']}.",
+                default => "Jadwal wawancara diperbarui menjadi {$valid['tanggal']} pukul {$valid['jam']}.",
+            },
+            'diubah_oleh' => $permintaan->user()->id,
+        ]);
+
         $wawancara->pelamar->notify(new JadwalWawancaraNotification($wawancara, true));
 
         return back()->with('status', 'Jadwal wawancara berhasil diperbarui.');

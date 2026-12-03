@@ -52,6 +52,9 @@
                 </div>
 
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 pt-4">
+                    @if (in_array($lamaran->status, ['Diterima', 'Ditolak'], true))
+                        <p class="text-xs font-semibold text-slate-500">Lamaran sudah final ({{ $lamaran->status }}) dan tidak dapat diubah lagi.</p>
+                    @else
                     <form class="flex flex-wrap items-center gap-2" method="POST" action="{{ route('lamaran.update', $lamaran) }}" data-kirim>
                         @csrf
                         @method('PATCH')
@@ -76,8 +79,10 @@
                             <input type="hidden" name="status" value="Ditolak">
                             <button class="rounded-full bg-rose-50 px-4 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-100" type="submit">Tolak</button>
                         </form>
-                        <button type="button" class="rounded-full border border-rose-200 bg-white px-3.5 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50" onclick="const m = document.getElementById('modal-laporkan-pelamar'); document.getElementById('input-terlapor-pelamar').value = '{{ $lamaran->pelamar_id }}'; document.getElementById('input-lowongan-pelamar').value = '{{ $lamaran->lowongan_id }}'; document.getElementById('nama-terlapor-pelamar').textContent = @js($namaPelamar); m.classList.remove('hidden'); m.classList.add('flex');">Laporkan</button>
                     </div>
+                    @endif
+
+                    <button type="button" class="rounded-full border border-rose-200 bg-white px-3.5 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50" onclick="const m = document.getElementById('modal-laporkan-pelamar'); document.getElementById('input-terlapor-pelamar').value = '{{ $lamaran->pelamar_id }}'; document.getElementById('input-lowongan-pelamar').value = '{{ $lamaran->lowongan_id }}'; document.getElementById('nama-terlapor-pelamar').textContent = @js($namaPelamar); m.classList.remove('hidden'); m.classList.add('flex');">Laporkan</button>
                 </div>
             </article>
         @empty

@@ -1,5 +1,5 @@
 <x-dynamic-component :component="$adalahPerusahaan ? 'panel-perusahaan' : 'panel-user'" :judul="'Detail Lamaran - ' . $lamaran->lowongan->judul" :aktif="$adalahPerusahaan ? 'pelamar' : 'lamaran'">
-    @php($dataPelamar = $lamaran->data_pelamar ?? [])
+    <?php $dataPelamar = $lamaran->data_pelamar ?? []; ?>
     <div>
         <nav class="mb-5 flex items-center justify-between gap-3 text-sm">
             <a class="font-medium text-blue-700 hover:underline" href="{{ $adalahPerusahaan ? route('lowongan.pelamar', $lamaran->lowongan) : route('lamaran.index') }}">
@@ -125,6 +125,15 @@
                 @endif
 
                 @if ($adalahPerusahaan)
+                    @if (in_array($lamaran->status, ['Diterima', 'Ditolak'], true))
+                        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                            <h2 class="text-base font-bold text-slate-900">Proses Seleksi Pelamar</h2>
+                            <p class="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                                Lamaran ini sudah berstatus final
+                                (<strong>{{ $lamaran->status }}</strong>) dan tidak dapat diubah lagi.
+                            </p>
+                        </section>
+                    @else
                     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
                         <h2 class="text-base font-bold text-slate-900">Proses Seleksi Pelamar</h2>
                         <form class="mt-4 space-y-3" method="POST" action="{{ route('lamaran.update', $lamaran) }}" data-kirim>
@@ -153,7 +162,7 @@
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="mb-1 block text-xs font-semibold text-slate-700" for="tanggal-wawancara">Tanggal</label>
-                                    <input id="tanggal-wawancara" type="date" name="tanggal" required>
+                                    <input id="tanggal-wawancara" type="date" name="tanggal" min="{{ now()->toDateString() }}" required>
                                 </div>
                                 <div>
                                     <label class="mb-1 block text-xs font-semibold text-slate-700" for="jam-wawancara">Jam (JJ:MM)</label>
@@ -179,6 +188,7 @@
                             <button class="tombol-kedua w-full" type="submit" data-teks-proses="Menjadwalkan…">Buat Jadwal Wawancara</button>
                         </form>
                     </section>
+                    @endif
                 @endif
             </aside>
         </div>

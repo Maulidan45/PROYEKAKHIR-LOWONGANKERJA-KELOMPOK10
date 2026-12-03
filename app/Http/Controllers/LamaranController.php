@@ -167,8 +167,14 @@ class LamaranController extends Controller
             throw $e;
         }
 
-        $pengguna->notify(new StatusLamaranDiperbarui($lamaran));
-        $lowongan->perusahaan->notify(new LamaranBaruMasuk($lamaran));
+        // Notifikasi bersifat pelengkap: jangan biarkan kegagalan notifikasi
+        // menggagalkan lamaran yang sudah berhasil tersimpan.
+        try {
+            $pengguna->notify(new StatusLamaranDiperbarui($lamaran));
+            $lowongan->perusahaan->notify(new LamaranBaruMasuk($lamaran));
+        } catch (Throwable) {
+            report('Gagal mengirim notifikasi lamaran #'.$lamaran->id);
+        }
 
         return redirect()->route('lamaran.sukses', $lamaran)->with('status', 'Lamaran berhasil dikirim.');
     }
@@ -213,9 +219,23 @@ class LamaranController extends Controller
     public function update(PerbaruiLamaranRequest $permintaan, Lamaran $lamaran): RedirectResponse
     {
         $valid = $permintaan->validated();
-        $statusLama = $lamaran->status;
         $statusBaru = $valid['status'];
         $catatan = $valid['catatan'] ?? null;
+
+        // Muat ulang status terkini dari database agar transisi riwayat akurat
+        // (instance $lamaran bisa saja sudah basi saat request ini berjalan).
+        $lamaran->refresh();
+        $statusLama = $lamaran->status;
+
+        // Tidak ada perubahan status: jangan catat riwayat duplikat & jangan spam notifikasi.
+        if ($statusLama === $statusBaru) {
+            return back()->with('status', "Tahapan lamaran sudah berada pada {$statusBaru}.");
+        }
+
+        // Status Diterima / Ditolak bersifat final dan tidak dapat diubah lagi.
+        if (in_array($statusLama, ['Diterima', 'Ditolak'], true)) {
+            return back()->with('status', "Lamaran ini sudah berstatus final ({$statusLama}) dan tidak dapat diubah lagi.");
+        }
 
         DB::transaction(function () use ($lamaran, $statusLama, $statusBaru, $catatan, $permintaan): void {
             $lamaran->update(['status' => $statusBaru]);
