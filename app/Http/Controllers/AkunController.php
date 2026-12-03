@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\DokumenService;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class AkunController extends Controller
         return view('akun.edit', ['pengguna' => $this->perusahaan($permintaan)]);
     }
 
-    public function perbaruiProfil(Request $permintaan): RedirectResponse
+    public function perbaruiProfil(Request $permintaan, DokumenService $dokumen): RedirectResponse
     {
         if ($permintaan->user()->role === 'user') {
             $pengguna = $permintaan->user();
@@ -83,9 +84,9 @@ class AkunController extends Controller
             foreach (['cv_default' => 'cv_default_path', 'surat_lamaran_default' => 'surat_lamaran_default_path', 'ijazah_default' => 'ijazah_default_path'] as $inputBerkas => $kunciPath) {
                 if ($permintaan->hasFile($inputBerkas)) {
                     if (! empty($profilLama[$kunciPath])) {
-                        Storage::disk('local')->delete($profilLama[$kunciPath]);
+                        $dokumen->hapus([(string) $profilLama[$kunciPath]]);
                     }
-                    $profilBaru[$kunciPath] = $permintaan->file($inputBerkas)->store("profil-dokumen/{$pengguna->id}", 'local');
+                    $profilBaru[$kunciPath] = $dokumen->simpan($permintaan->file($inputBerkas), "profil-dokumen/{$pengguna->id}");
                 }
             }
 
@@ -133,9 +134,9 @@ class AkunController extends Controller
 
         if ($permintaan->hasFile('dokumen_legalitas')) {
             if ($pengguna->dokumen_legalitas_path) {
-                Storage::disk('local')->delete($pengguna->dokumen_legalitas_path);
+                $dokumen->hapus([(string) $pengguna->dokumen_legalitas_path]);
             }
-            $pengguna->dokumen_legalitas_path = $permintaan->file('dokumen_legalitas')->store('legalitas-perusahaan', 'local');
+            $pengguna->dokumen_legalitas_path = $dokumen->simpan($permintaan->file('dokumen_legalitas'), 'legalitas-perusahaan');
             if ($pengguna->status_verifikasi === 'Ditolak') {
                 $pengguna->status_verifikasi = 'Menunggu Verifikasi';
                 $pengguna->catatan_verifikasi = null;
@@ -147,7 +148,7 @@ class AkunController extends Controller
         return redirect()->route('akun.edit')->with('status', 'Profil perusahaan berhasil diperbarui.');
     }
 
-    public function ajukanVerifikasi(Request $permintaan): RedirectResponse
+    public function ajukanVerifikasi(Request $permintaan, DokumenService $dokumen): RedirectResponse
     {
         $pengguna = $this->perusahaan($permintaan);
 
@@ -207,9 +208,9 @@ class AkunController extends Controller
 
         if ($permintaan->hasFile('dokumen_legalitas')) {
             if ($pengguna->dokumen_legalitas_path) {
-                Storage::disk('local')->delete($pengguna->dokumen_legalitas_path);
+                $dokumen->hapus([(string) $pengguna->dokumen_legalitas_path]);
             }
-            $pengguna->dokumen_legalitas_path = $permintaan->file('dokumen_legalitas')->store('legalitas-perusahaan', 'local');
+            $pengguna->dokumen_legalitas_path = $dokumen->simpan($permintaan->file('dokumen_legalitas'), 'legalitas-perusahaan');
         }
 
         $profil['nib_npwp'] = trim($valid['nib_npwp']);

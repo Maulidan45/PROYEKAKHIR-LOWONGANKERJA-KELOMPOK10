@@ -76,6 +76,22 @@ return [
             'report' => false,
         ],
 
+        // Bucket PRIVAT Supabase untuk dokumen sensitif (legalitas perusahaan, CV,
+        // surat lamaran, ijazah, portofolio, sertifikat). File tidak bisa diakses
+        // lewat URL publik; hanya lewat controller yang sudah memeriksa hak akses.
+        // Wajib dipakai di Vercel karena filesystem serverless bersifat read-only/ephemeral.
+        'dokumen' => [
+            'driver' => 's3',
+            'key' => env('SUPABASE_S3_ACCESS_KEY_ID'),
+            'secret' => env('SUPABASE_S3_SECRET_ACCESS_KEY'),
+            'region' => env('SUPABASE_S3_REGION', 'ap-southeast-1'),
+            'bucket' => env('SUPABASE_DOKUMEN_BUCKET', 'dokumen-private'),
+            'endpoint' => env('SUPABASE_S3_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*

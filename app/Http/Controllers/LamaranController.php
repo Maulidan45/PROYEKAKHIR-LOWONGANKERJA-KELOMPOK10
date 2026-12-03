@@ -8,11 +8,11 @@ use App\Models\Lamaran;
 use App\Models\Lowongan;
 use App\Notifications\LamaranBaruMasuk;
 use App\Notifications\StatusLamaranDiperbarui;
+use App\Services\DokumenService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -92,7 +92,7 @@ class LamaranController extends Controller
         ]);
     }
 
-    public function store(StoreLamaranRequest $permintaan, Lowongan $lowongan): RedirectResponse
+    public function store(StoreLamaranRequest $permintaan, Lowongan $lowongan, DokumenService $dokumen): RedirectResponse
     {
         abort_unless($lowongan->masihMenerimaLamaran(), 422, 'Lowongan tidak menerima lamaran.');
 
@@ -112,13 +112,13 @@ class LamaranController extends Controller
 
             foreach (['cv', 'surat_lamaran', 'ijazah', 'portofolio', 'sertifikat'] as $kunci) {
                 if ($permintaan->hasFile($kunci)) {
-                    $berkasTersimpan[$kunci] = $permintaan->file($kunci)->store($direktori, 'local');
-                } elseif (isset($petaDefault[$kunci]) && ! empty($profil[$petaDefault[$kunci]]) && Storage::disk('local')->exists($profil[$petaDefault[$kunci]])) {
-                    $sumber = $profil[$petaDefault[$kunci]];
-                    $ekstensi = pathinfo($sumber, PATHINFO_EXTENSION) ?: 'pdf';
-                    $tujuan = "{$direktori}/{$kunci}-".uniqid().'.'.$ekstensi;
-                    Storage::disk('local')->copy($sumber, $tujuan);
-                    $berkasTersimpan[$kunci] = $tujuan;
+                    $berkasTersimpan[$kunci] = $dokumen->simpan($permintaan->file($kunci), $direktori);
+                } elseif (isset($petaDefault[$kunci]) && ! empty($profil[$petaDefault[$kunci]])) {
+                    $hasilSalin = $dokumen->salinDariProfil((string) $profil[$petaDefault[$kunci]], $direktori, $kunci);
+
+                    if ($hasilSalin !== null) {
+                        $berkasTersimpan[$kunci] = $hasilSalin;
+                    }
                 }
             }
 
@@ -158,15 +158,11 @@ class LamaranController extends Controller
                 return $lamaran;
             });
         } catch (UniqueConstraintViolationException) {
-            foreach ($berkasTersimpan as $path) {
-                Storage::disk('local')->delete($path);
-            }
+            $dokumen->hapus($berkasTersimpan);
 
             return back()->withInput()->withErrors(['lamaran' => 'Anda sudah melamar lowongan ini.']);
         } catch (Throwable $e) {
-            foreach ($berkasTersimpan as $path) {
-                Storage::disk('local')->delete($path);
-            }
+            $dokumen->hapus($berkasTersimpan);
 
             throw $e;
         }
@@ -242,7 +238,7 @@ class LamaranController extends Controller
         return $this->unduhDokumen($permintaan, $lamaran, 'cv');
     }
 
-    public function unduhDokumen(Request $permintaan, Lamaran $lamaran, string $jenis): StreamedResponse
+    public function unduhDokumen(Request $permintaan, Lamaran $lamaran, string $jenis, DokumenService $dokumen): StreamedResponse
     {
         $this->authorize('unduhDokumen', $lamaran);
 
@@ -257,12 +253,12 @@ class LamaranController extends Controller
         abort_unless(isset($kolomMap[$jenis]), 404);
 
         $path = $lamaran->{$kolomMap[$jenis]};
-        abort_unless(is_string($path) && $path !== '' && Storage::disk('local')->exists($path), 404);
+        abort_unless(is_string($path) && $dokumen->ada($path), 404);
 
         $ekstensi = pathinfo($path, PATHINFO_EXTENSION) ?: 'pdf';
         $namaPelamar = $lamaran->data_pelamar['nama_lengkap'] ?? $lamaran->pelamar->name;
         $namaUnduhan = Str::upper($jenis).'-'.Str::slug($namaPelamar).'.'.$ekstensi;
 
-        return Storage::disk('local')->download($path, $namaUnduhan);
+        return $dokumen->unduh($path, $namaUnduhan);
     }
 }

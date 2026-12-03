@@ -6,10 +6,10 @@ use App\Models\Kategori;
 use App\Models\Lowongan;
 use App\Models\User;
 use App\Notifications\VerifikasiPerusahaanNotification;
+use App\Services\DokumenService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -62,29 +62,23 @@ class AdminController extends Controller
         return back()->with('status', "Status verifikasi {$perusahaan->name} diperbarui menjadi {$perusahaan->status_verifikasi}.");
     }
 
-    public function unduhLegalitas(Request $permintaan, User $perusahaan): StreamedResponse
+    public function unduhLegalitas(Request $permintaan, User $perusahaan, DokumenService $dokumen): StreamedResponse
     {
         $pengguna = $permintaan->user();
+        abort_unless($pengguna instanceof User && $perusahaan->role === 'perusahaan', 403);
         $berhak = $pengguna->role === 'admin' || $pengguna->id === $perusahaan->id;
-        abort_unless($berhak && $perusahaan->role === 'perusahaan', 403);
-        abort_unless(
-            is_string($perusahaan->dokumen_legalitas_path)
-            && $perusahaan->dokumen_legalitas_path !== ''
-            && Storage::disk('local')->exists($perusahaan->dokumen_legalitas_path),
-            404
-        );
+        abort_unless($berhak, 403);
+        abort_unless($dokumen->ada($perusahaan->dokumen_legalitas_path), 404);
 
-        $ekstensi = pathinfo($perusahaan->dokumen_legalitas_path, PATHINFO_EXTENSION) ?: 'pdf';
+        $path = (string) $perusahaan->dokumen_legalitas_path;
+        $ekstensi = pathinfo($path, PATHINFO_EXTENSION) ?: 'pdf';
         $namaUnduhan = 'Legalitas-'.Str::slug($perusahaan->name).'.'.$ekstensi;
 
         if ($permintaan->boolean('pratinjau')) {
-            return Storage::disk('local')->response($perusahaan->dokumen_legalitas_path, $namaUnduhan);
+            return $dokumen->pratinjau($path, $namaUnduhan);
         }
 
-        return Storage::disk('local')->download(
-            $perusahaan->dokumen_legalitas_path,
-            $namaUnduhan
-        );
+        return $dokumen->unduh($path, $namaUnduhan);
     }
 
     public function penggunaIndex(Request $permintaan): View
