@@ -313,6 +313,7 @@ input[type='password']::-ms-reveal, input[type='password']::-ms-clear, input[typ
 .identitas-lowongan { display: flex; align-items: start; gap: 18px; }
 .identitas-lowongan > div { min-width: 0; }
 .inisial-perusahaan { display: grid; place-items: center; flex-shrink: 0; width: 56px; height: 56px; border: 1px solid #dce8ef; border-radius: 50%; background: #f1f8fd; color: #12639a; font-family: Georgia, serif; font-size: 1.8rem; }
+.inisial-perusahaan.hidden { display: none; }
 .perusahaan-lowongan { color: #0875bb; font-size: .95rem; line-height: 1.5; overflow-wrap: anywhere; }
 .kartu-lowongan h3 { margin-top: 7px; font-size: 1.2rem; letter-spacing: -.02em; line-height: 1.35; }
 .lokasi-lowongan { display: flex; align-items: start; gap: 5px; color: #626b77; font-size: .95rem; margin-top: 8px; }
