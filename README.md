@@ -78,6 +78,14 @@ Lokerku adalah aplikasi pencarian dan pengelolaan lowongan kerja berbasis web. A
 
    Perintah tersebut tidak mengganti admin yang sudah ada. Jangan membagikan kredensial database atau file `.env`.
 
+   Jika kata sandi admin utama perlu dipulihkan, jalankan perintah berikut langsung di terminal server. Kata sandi dimasukkan secara tersembunyi, diminta dua kali, dan tidak boleh dipasang sebagai argumen command atau di commit ke repositori:
+
+   ```bash
+   php artisan app:reset-admin-password
+   ```
+
+   Pilih kata sandi baru minimal 12 karakter. Perintah ini mengakhiri sesi dan mencabut token akses admin yang sudah ada.
+
 6. Bangun aset dan jalankan aplikasi:
 
    ```bash
@@ -116,7 +124,8 @@ Sesuaikan driver sesi, cache, dan antrean dengan layanan yang disiapkan di deplo
 ### Admin
 
 1. Admin ditetapkan secara eksplisit oleh operator server menggunakan `php artisan app:promote-admin <email>`.
-2. Masuk dengan akun tersebut untuk memverifikasi perusahaan, mengelola pengguna dan iklan, serta meninjau laporan dan katalog.
+2. Bila lupa kata sandi admin utama, operator menjalankan `php artisan app:reset-admin-password` di terminal server dan memberikan kata sandi baru kepada admin melalui saluran aman.
+3. Masuk dengan akun tersebut untuk memverifikasi perusahaan, mengelola pengguna dan iklan, serta meninjau laporan dan katalog.
 
 ## API
 
