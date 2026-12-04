@@ -135,6 +135,7 @@
                         @method('PATCH')
                         <input type="hidden" name="aksi" value="perpanjang">
                         <select name="paket" class="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 focus:border-[#007AFF] focus:outline-none">
+                            <option value="1_hari">Perpanjang 1 Hari (Rp 2.000)</option>
                             <option value="3_hari">Perpanjang 3 Hari (Rp 25.000)</option>
                             <option value="7_hari">Perpanjang 7 Hari (Rp 50.000)</option>
                             <option value="14_hari">Perpanjang 14 Hari (Rp 90.000)</option>

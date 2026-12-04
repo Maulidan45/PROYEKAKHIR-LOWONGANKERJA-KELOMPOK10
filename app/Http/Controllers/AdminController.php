@@ -193,6 +193,7 @@ class AdminController extends Controller
         $totalPendapatan = $semuaAds->sum(fn (Lowongan $l): int => $hargaPaket($l->iklan_paket));
 
         $distribusiPaket = [
+            '1 Hari' => $semuaAds->filter(fn (Lowongan $l): bool => str_contains((string) $l->iklan_paket, '1 Hari'))->count(),
             '3 Hari' => $semuaAds->filter(fn (Lowongan $l): bool => str_contains((string) $l->iklan_paket, '3 Hari'))->count(),
             '7 Hari' => $semuaAds->filter(fn (Lowongan $l): bool => str_contains((string) $l->iklan_paket, '7 Hari'))->count(),
             '14 Hari' => $semuaAds->filter(fn (Lowongan $l): bool => str_contains((string) $l->iklan_paket, '14 Hari'))->count(),
@@ -261,7 +262,7 @@ class AdminController extends Controller
 
         $valid = $permintaan->validate([
             'aksi' => ['required', Rule::in(['perpanjang', 'hentikan'])],
-            'paket' => ['nullable', Rule::in(['3_hari', '7_hari', '14_hari', '30_hari'])],
+            'paket' => ['nullable', Rule::in(['1_hari', '3_hari', '7_hari', '14_hari', '30_hari'])],
         ]);
 
         if ($valid['aksi'] === 'hentikan') {
@@ -275,6 +276,7 @@ class AdminController extends Controller
 
         $paket = $valid['paket'] ?? '7_hari';
         $detail = match ($paket) {
+            '1_hari' => ['hari' => 1, 'label' => '1 Hari (Rp 2.000)'],
             '3_hari' => ['hari' => 3, 'label' => '3 Hari (Rp 25.000)'],
             '14_hari' => ['hari' => 14, 'label' => '14 Hari (Rp 90.000)'],
             '30_hari' => ['hari' => 30, 'label' => '30 Hari (Rp 150.000)'],

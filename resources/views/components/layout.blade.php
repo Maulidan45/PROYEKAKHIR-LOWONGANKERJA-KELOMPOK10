@@ -73,10 +73,58 @@
 </main>
 
 @unless ($panelAdmin)
-<footer class="mt-12 border-t border-slate-200/70 bg-white/60 py-7 text-sm text-slate-500 backdrop-blur-md">
-    <div class="mx-auto flex w-[min(76rem,calc(100%-2rem))] flex-wrap items-center justify-between gap-4">
-        <span class="font-medium text-slate-600">© {{ date('Y') }} Lokerku — Platform Pencarian &amp; Rekrutmen Lowongan Kerja</span>
-        <span class="text-xs text-slate-400">Dirancang dengan pengalaman modern yang cepat &amp; bersih</span>
+<footer class="mt-16 border-t border-slate-200 bg-white/80 text-sm text-slate-600 backdrop-blur-md">
+    <div class="mx-auto grid w-[min(76rem,calc(100%-2rem))] gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+        <section class="sm:col-span-2 lg:col-span-1">
+            <a class="inline-flex items-center gap-2 text-xl font-extrabold tracking-tight text-slate-900 no-underline" href="{{ route('home') }}">
+                <img src="{{ asset('logo.png') }}" alt="" class="size-9 rounded-full object-cover shadow-sm">
+                <span>lokerku<span class="text-[#007AFF]">.</span></span>
+            </a>
+            <p class="mt-4 max-w-sm text-sm leading-6 text-slate-500">Platform pencarian kerja dan rekrutmen yang membantu talenta menemukan peluang, serta perusahaan menemukan kandidat yang tepat.</p>
+        </section>
+
+        <nav aria-label="Navigasi footer">
+            <h2 class="text-sm font-extrabold text-slate-900">Jelajahi</h2>
+            <ul class="mt-4 grid gap-3" role="list">
+                <li><a class="text-slate-600 transition hover:text-[#007AFF]" href="{{ route('home') }}">Beranda</a></li>
+                <li><a class="text-slate-600 transition hover:text-[#007AFF]" href="{{ route('register') }}">Buat akun</a></li>
+                <li><a class="text-slate-600 transition hover:text-[#007AFF]" href="{{ route('login') }}">Masuk ke akun</a></li>
+            </ul>
+        </nav>
+
+        <section>
+            <h2 class="text-sm font-extrabold text-slate-900">Layanan</h2>
+            <ul class="mt-4 grid gap-3 text-slate-500" role="list">
+                <li>Pencarian lowongan kerja</li>
+                <li>Publikasi lowongan perusahaan</li>
+                <li>Pengelolaan lamaran dan wawancara</li>
+            </ul>
+        </section>
+
+        <address class="not-italic">
+            <h2 class="text-sm font-extrabold text-slate-900">Hubungi kami</h2>
+            <ul class="mt-4 grid gap-4" role="list">
+                <li class="flex items-start gap-3">
+                    <svg class="mt-0.5 size-4 shrink-0 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.63a16 16 0 0 0 6 6l1.17-1.28a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z"/></svg>
+                    <a class="text-slate-600 transition hover:text-[#007AFF]" href="tel:+6285189881290">0851-8988-1290</a>
+                </li>
+                <li class="flex items-start gap-3">
+                    <svg class="mt-0.5 size-4 shrink-0 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                    <a class="break-all text-slate-600 transition hover:text-[#007AFF]" href="mailto:official@lokerku.biz.id">official@lokerku.biz.id</a>
+                </li>
+                <li class="flex items-start gap-3 text-sm leading-6 text-slate-500">
+                    <svg class="mt-1 size-4 shrink-0 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    <span>Jl. Olahraga, Desa Campurejo, RT 12/RW 03, Kecamatan Panceng, Kabupaten Gresik</span>
+                </li>
+            </ul>
+        </address>
+    </div>
+
+    <div class="border-t border-slate-200/80">
+        <div class="mx-auto flex w-[min(76rem,calc(100%-2rem))] flex-col gap-2 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+            <span>© {{ date('Y') }} Lokerku. Hak cipta dilindungi.</span>
+            <span>Dibangun untuk menghubungkan talenta dan peluang kerja di Indonesia.</span>
+        </div>
     </div>
 </footer>
 @endunless

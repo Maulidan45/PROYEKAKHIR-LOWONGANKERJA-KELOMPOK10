@@ -16,6 +16,13 @@ use Throwable;
 class PerusahaanAdsController extends Controller
 {
     public const array PAKET_IKLAN = [
+        '1_hari' => [
+            'hari' => 1,
+            'harga' => 2000,
+            'nama' => 'Harian',
+            'per_hari' => 'Rp 2.000 / hari',
+            'fitur' => 'Tampil di posisi prioritas selama 1 hari',
+        ],
         '3_hari' => [
             'hari' => 3,
             'harga' => 25000,
@@ -68,6 +75,9 @@ class PerusahaanAdsController extends Controller
         }
         if (str_contains($label, '14')) {
             return 90000;
+        }
+        if (str_contains($label, '1 Hari')) {
+            return 2000;
         }
         if (str_contains($label, '3 Hari')) {
             return 25000;

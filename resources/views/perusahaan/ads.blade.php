@@ -97,7 +97,7 @@
                             @foreach ($kanalPembayaran as $indeks => $kanal)
                                 @php($kodeKanal = $kanal['code'] ?? '')
                                 <label class="flex cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-slate-200 bg-white p-3.5 transition hover:border-[#007AFF]/50 has-[:checked]:border-[#007AFF] has-[:checked]:bg-[#E0F2FE]/45">
-                                    <input type="radio" name="channel_code" value="{{ $kodeKanal }}" data-label="{{ $kanal['name'] ?? $kodeKanal }}" class="sr-only" @checked(old('channel_code', $kanalPembayaran[0]['code'] ?? '') === $kodeKanal) onchange="updateRingkasanAds()">
+                                    <input type="radio" name="channel_code" value="{{ $kodeKanal }}" data-label="{{ $kanal['name'] ?? $kodeKanal }}" data-min="{{ (int) ($kanal['min_amount'] ?? 1000) }}" data-max="{{ (int) ($kanal['max_amount'] ?? 250000000) }}" class="sr-only" @checked(old('channel_code', $kanalPembayaran[0]['code'] ?? '') === $kodeKanal) onchange="updateRingkasanAds()">
                                     @if (! empty($kanal['icon']))
                                         <img src="{{ $kanal['icon'] }}" alt="{{ $kanal['name'] ?? $kodeKanal }}" class="size-8 shrink-0 rounded-lg object-contain">
                                     @else
@@ -113,6 +113,7 @@
                                 </label>
                             @endforeach
                         </div>
+                        <p id="pesan-kanal-nominal" class="mt-2 hidden text-xs font-medium text-rose-700" role="status">Tidak ada metode pembayaran yang mendukung nominal ini. Sesuaikan paket atau budget tambahan.</p>
 
                         <div id="wadah-telepon-ovo" class="mt-3 hidden">
                             <label for="customer-phone-ovo" class="mb-1 block text-xs font-bold text-slate-700">Nomor HP OVO (Wajib untuk OVO)</label>
@@ -154,7 +155,7 @@
                             <p class="mt-0.5 text-[10px] text-sky-100">Biaya admin kanal mengikuti pengaturan merchant Paymenku.</p>
                         </div>
                     </div>
-                    <button type="submit" @disabled(! $paymenkuConfigured || $kanalPembayaran === []) class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-white px-6 text-sm font-extrabold text-[#007AFF] shadow-md transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50" data-teks-proses="Membuat transaksi Paymenku…">
+                    <button id="tombol-bayar-ads" type="submit" @disabled(! $paymenkuConfigured || $kanalPembayaran === []) data-terkonfigurasi="{{ $paymenkuConfigured && $kanalPembayaran !== [] ? '1' : '0' }}" class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-white px-6 text-sm font-extrabold text-[#007AFF] shadow-md transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50" data-teks-proses="Membuat transaksi Paymenku…">
                         Bayar via Paymenku
                     </button>
                 </section>
@@ -273,20 +274,47 @@
             const hargaPaket = Number(paketRadio?.dataset.harga || 50000);
             const boost = Number(boostRadio?.dataset.boost || 0);
             const total = hargaPaket + boost;
+            const kanalRadios = [...document.querySelectorAll('input[name="channel_code"]')];
+            const kanalSesuaiNominal = kanalRadios.filter((kanal) => {
+                const memenuhiBatasMinimum = total >= Number(kanal.dataset.min || 1000);
+                const memenuhiBatasMaksimum = total <= Number(kanal.dataset.max || 250000000);
+
+                kanal.disabled = !memenuhiBatasMinimum || !memenuhiBatasMaksimum;
+                kanal.closest('label')?.classList.toggle('cursor-not-allowed', kanal.disabled);
+                kanal.closest('label')?.classList.toggle('opacity-45', kanal.disabled);
+
+                return !kanal.disabled;
+            });
+
+            if (kanalRadio?.disabled) {
+                kanalRadio.checked = false;
+                kanalSesuaiNominal[0]?.click();
+            }
+
+            const kanalAktif = document.querySelector('input[name="channel_code"]:checked');
+            const tombolBayar = document.getElementById('tombol-bayar-ads');
+            const pesanKanalNominal = document.getElementById('pesan-kanal-nominal');
+
+            if (tombolBayar) {
+                tombolBayar.disabled = tombolBayar.dataset.terkonfigurasi !== '1' || kanalSesuaiNominal.length === 0;
+            }
+            if (pesanKanalNominal) {
+                pesanKanalNominal.classList.toggle('hidden', kanalSesuaiNominal.length > 0);
+            }
 
             if (document.getElementById('ringkasan-durasi')) {
                 document.getElementById('ringkasan-durasi').textContent = hari + ' Hari';
                 document.getElementById('ringkasan-harga-paket').textContent = formatRupiahAds(hargaPaket);
                 document.getElementById('ringkasan-budget-boost').textContent = formatRupiahAds(boost);
                 document.getElementById('ringkasan-total').textContent = formatRupiahAds(total);
-                if (kanalRadio) {
-                    document.getElementById('ringkasan-metode').textContent = kanalRadio.dataset.label || kanalRadio.value;
+                if (kanalAktif) {
+                    document.getElementById('ringkasan-metode').textContent = kanalAktif.dataset.label || kanalAktif.value;
                 }
             }
 
             const wadahOvo = document.getElementById('wadah-telepon-ovo');
-            if (wadahOvo && kanalRadio) {
-                wadahOvo.classList.toggle('hidden', kanalRadio.value.toLowerCase() !== 'ovo');
+            if (wadahOvo) {
+                wadahOvo.classList.toggle('hidden', kanalAktif?.value.toLowerCase() !== 'ovo');
             }
 
             if (opsiLoker) {
