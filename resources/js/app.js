@@ -1,3 +1,11 @@
+const sembunyikanPesanStatus = (pesan) => {
+    if (pesan) {
+        window.setTimeout(() => pesan.remove(), 2500);
+    }
+};
+
+sembunyikanPesanStatus(document.querySelector('[data-pesan-status]'));
+
 const ikatFormulirKirim = (akar = document) => {
     akar.querySelectorAll('form[data-kirim]').forEach((formulir) => {
         if (formulir.dataset.kirimTerikat === '1') {
@@ -26,7 +34,10 @@ const ikatFormulirKirim = (akar = document) => {
 
 ikatFormulirKirim();
 
-window.addEventListener('pageshow', () => {
+window.addEventListener('pageshow', (kejadian) => {
+    if (kejadian.persisted) {
+        document.querySelector('[data-pesan-status]')?.remove();
+    }
     document.querySelectorAll('button[data-teks-semula]').forEach((tombol) => {
         if (tombol.kontenSemula) {
             tombol.replaceChildren(...tombol.kontenSemula);
@@ -671,7 +682,7 @@ if (formulirPencarian) {
 
     const muatHalamanAdmin = async (url, tambahRiwayat = true) => {
         const shellSekarang = document.querySelector('[data-admin-shell]');
-        if (!shellSekarang) {
+        if (!shellSekarang || shellSekarang.querySelector('script')) {
             window.location.href = url;
             return;
         }
@@ -688,12 +699,19 @@ if (formulirPencarian) {
 
             const dokumenBaru = new DOMParser().parseFromString(hasil, 'text/html');
             const shellBaru = dokumenBaru.querySelector('[data-admin-shell]');
-            if (!shellBaru) {
+            if (!shellBaru || shellBaru.querySelector('script')) {
                 window.location.href = url;
                 return;
             }
 
             document.title = dokumenBaru.title || document.title;
+            document.querySelector('[data-pesan-status]')?.remove();
+            const pesanBaru = dokumenBaru.querySelector('[data-pesan-status]');
+            if (pesanBaru) {
+                cacheHalaman.delete(url);
+                document.getElementById('main').prepend(pesanBaru);
+                sembunyikanPesanStatus(pesanBaru);
+            }
             shellSekarang.replaceWith(shellBaru);
             ikatFormulirKirim(shellBaru);
             ikatNavigasiAkun(shellBaru);

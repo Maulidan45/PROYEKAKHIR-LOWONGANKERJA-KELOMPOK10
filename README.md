@@ -1,58 +1,156 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Lokerku
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Lokerku adalah aplikasi pencarian dan pengelolaan lowongan kerja berbasis web. Aplikasi ini mempertemukan pencari kerja dan perusahaan melalui katalog lowongan, profil akun, proses lamaran, komunikasi status, dan fitur administrasi.
 
-## About Laravel
+## Fitur utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Jelajahi dan cari lowongan berdasarkan kata kunci, lokasi, kategori, serta jenis pekerjaan.
+- Buat akun sebagai pencari kerja atau perusahaan.
+- Lengkapi profil, simpan lowongan favorit, lamar pekerjaan, dan pantau status lamaran.
+- Perusahaan mengelola lowongan, meninjau pelamar, menjadwalkan wawancara, dan mempromosikan iklan lowongan.
+- Notifikasi untuk pembaruan aktivitas dan lamaran.
+- Admin mengelola pengguna, verifikasi perusahaan, katalog iklan, kategori, dan laporan.
+- API versi 1 untuk autentikasi token, lowongan, serta data wilayah.
+- Integrasi pembayaran Paymenku; penyimpanan Supabase S3 dapat dipakai untuk foto profil dan dokumen privat.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Teknologi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.5 dan Laravel 13.
+- PostgreSQL (untuk deployment/proyek bersama) atau SQLite untuk instalasi lokal.
+- Node.js, Vite, dan Tailwind CSS untuk aset frontend.
+- PHPUnit untuk pengujian otomatis.
 
-## Learning Laravel
+## Prasyarat
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP **8.5** dengan ekstensi PDO, `pdo_pgsql` bila memakai PostgreSQL, OpenSSL, Mbstring, Fileinfo, dan ekstensi yang diperlukan Laravel.
+- Composer.
+- Node.js dan npm.
+- PostgreSQL, atau SQLite untuk penggunaan lokal sederhana.
+- Git untuk mengambil kode proyek.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalasi lokal
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. Clone repositori, lalu masuk ke direktori proyek:
 
-## Agentic Development
+   ```bash
+   git clone <URL_REPOSITORI>
+   cd PROYEKAKHIR-LOWONGANKERJA-KELOMPOK10
+   ```
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+2. Pasang dependensi PHP dan JavaScript:
+
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. Buat file konfigurasi lokal dan kunci aplikasi:
+
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+   Di Windows PowerShell, gunakan `Copy-Item .env.example .env` sebagai pengganti `cp`.
+
+4. Pilih database dan isi `.env`:
+
+   - **SQLite lokal:** biarkan `DB_CONNECTION=sqlite` dan buat file database:
+
+     ```bash
+     php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+     ```
+
+   - **PostgreSQL:** atur `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`. Untuk Supabase, ikuti konfigurasi SSL dan sertifikat CA yang tersedia di `database/certificates/supabase-root-2021.crt`.
+
+5. Jalankan migrasi pada database lokal yang sudah dipilih secara sengaja, lalu isi kategori, perusahaan contoh, dan lowongan contoh:
+
+   ```bash
+   php artisan migrate
+   php artisan db:seed
+   ```
+
+   Seeder tidak membuat akun admin dan kata sandi contoh perusahaan dibuat acak. Buat akun melalui halaman pendaftaran. Untuk menetapkan admin pertama, daftarkan akun tepercaya lalu jalankan perintah ini dari lingkungan server:
+
+   ```bash
+   php artisan app:promote-admin email@anda.id
+   ```
+
+   Perintah tersebut tidak mengganti admin yang sudah ada. Jangan membagikan kredensial database atau file `.env`.
+
+6. Bangun aset dan jalankan aplikasi:
+
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+
+   Buka alamat lokal yang ditampilkan Artisan (biasanya `http://127.0.0.1:8000`). Untuk pengembangan frontend dengan hot reload, jalankan `npm run dev` pada terminal lain.
+
+## Konfigurasi integrasi opsional
+
+- **Paymenku:** isi `PAYMENKU_BASE_URL`, `PAYMENKU_API_KEY`, dan `PAYMENKU_WEBHOOK_SECRET`. Atur `PAYMENKU_ALLOW_SANDBOX` sesuai lingkungan dan konfigurasi URL webhook `/webhook/paymenku` pada penyedia pembayaran.
+- **Supabase Storage:** isi `SUPABASE_URL`, `SUPABASE_S3_ENDPOINT`, `SUPABASE_S3_ACCESS_KEY_ID`, `SUPABASE_S3_SECRET_ACCESS_KEY`, `SUPABASE_S3_REGION`, `SUPABASE_S3_BUCKET`, dan `SUPABASE_DOKUMEN_BUCKET`. Bucket foto profil dapat dibuat publik; bucket dokumen sensitif harus privat.
+- **Email:** nilai bawaan menggunakan mailer log lokal. Atur mailer dan kredensial SMTP/provider pada `.env` sebelum mengaktifkan email di lingkungan bersama.
+- **Wilayah:** data provinsi/kabupaten diambil dari API wilayah dan memakai cache serta data fallback jika API tidak tersedia.
+
+Sesuaikan driver sesi, cache, dan antrean dengan layanan yang disiapkan di deployment. Jangan gunakan kredensial atau data contoh pada akun produksi.
+
+## Alur penggunaan
+
+### Pencari kerja
+
+1. Buka katalog publik dan telusuri atau filter lowongan.
+2. Daftar sebagai **Pencari kerja**, lalu lengkapi profil akun.
+3. Masuk untuk menyimpan lowongan favorit atau mengirim lamaran beserta dokumen yang diminta.
+4. Buka menu lamaran untuk memeriksa progres, jadwal wawancara, dan notifikasi.
+
+### Perusahaan
+
+1. Daftar sebagai **Perusahaan** dan lengkapi informasi perusahaan.
+2. Ajukan verifikasi perusahaan bila diminta, lalu tunggu pemeriksaan admin.
+3. Buat serta kelola lowongan dan tinjau pelamar yang masuk.
+4. Perbarui tahapan lamaran atau atur jadwal wawancara.
+5. Jika ingin promosi, buat transaksi iklan melalui Paymenku; status pembayaran diverifikasi lewat webhook bertanda tangan.
+
+### Admin
+
+1. Admin ditetapkan secara eksplisit oleh operator server menggunakan `php artisan app:promote-admin <email>`.
+2. Masuk dengan akun tersebut untuk memverifikasi perusahaan, mengelola pengguna dan iklan, serta meninjau laporan dan katalog.
+
+## API
+
+API memakai awalan `/api/v1`.
+
+- `POST /api/v1/auth/login` — masuk dan memperoleh token Sanctum.
+- `POST /api/v1/auth/logout` dan `GET /api/v1/auth/me` — memerlukan autentikasi `Bearer`.
+- `GET /api/v1/lowongan` dan `GET /api/v1/lowongan/{lowongan}` — katalog lowongan.
+- `GET /api/v1/wilayah/provinsi` dan `GET /api/v1/wilayah/kabupaten` — data wilayah.
+
+Operasi API lain seperti membuat, mengubah, dan menghapus lowongan juga memerlukan token serta otorisasi sesuai peran pemilik.
+
+## Pengujian dan pemeriksaan
+
+Pengujian feature memakai SQLite dalam memori melalui `phpunit.xml`, sehingga tidak menggunakan database PostgreSQL di `.env`:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Pemeriksaan tambahan:
 
-## Contributing
+```bash
+vendor/bin/pint --dirty --format agent
+node --check resources/js/app.js
+npm run build
+composer audit
+npm audit
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Catatan keamanan dan deployment
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Migrasi `2026_12_04_082213_remove_insecure_seeded_admin_credentials` mengganti kata sandi hanya untuk akun contoh yang hash-nya masih cocok dengan kata sandi bawaan, sekaligus mencabut sesi dan token terkait. Pengguna yang terkena perlu melakukan reset kata sandi. Tinjau dan cadangkan database sebelum menjalankan migrasi pada data bersama/produksi.
+- Migrasi `2026_11_28_080500_enforce_single_admin_account` mempertahankan indeks unik parsial untuk membatasi satu admin pada PostgreSQL.
+- Jangan menjalankan `migrate:fresh` pada database yang berisi data penting.
+- Simpan seluruh rahasia di secret manager atau variabel lingkungan deployment; jangan commit `.env`.
+- Periksa `composer audit` dan `npm audit` sebelum deployment, lalu tinjau pembaruan keamanan dependensi secara berkala.

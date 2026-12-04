@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
@@ -116,9 +117,10 @@ class LamaranController extends Controller
                 } elseif (isset($petaDefault[$kunci]) && ! empty($profil[$petaDefault[$kunci]])) {
                     $hasilSalin = $dokumen->salinDariProfil((string) $profil[$petaDefault[$kunci]], $direktori, $kunci);
 
-                    if ($hasilSalin !== null) {
-                        $berkasTersimpan[$kunci] = $hasilSalin;
+                    if ($hasilSalin === null) {
+                        throw ValidationException::withMessages([$kunci => 'Dokumen profil tidak tersedia. Unggah ulang berkas ini.']);
                     }
+                    $berkasTersimpan[$kunci] = $hasilSalin;
                 }
             }
 
@@ -253,9 +255,9 @@ class LamaranController extends Controller
         return back()->with('status', "Tahapan lamaran diperbarui menjadi {$statusBaru}.");
     }
 
-    public function unduhCv(Request $permintaan, Lamaran $lamaran): StreamedResponse
+    public function unduhCv(Request $permintaan, Lamaran $lamaran, DokumenService $dokumen): StreamedResponse
     {
-        return $this->unduhDokumen($permintaan, $lamaran, 'cv');
+        return $this->unduhDokumen($permintaan, $lamaran, 'cv', $dokumen);
     }
 
     public function unduhDokumen(Request $permintaan, Lamaran $lamaran, string $jenis, DokumenService $dokumen): StreamedResponse

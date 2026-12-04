@@ -14,6 +14,10 @@ class EnsureNotBanned
         $pengguna = $permintaan->user();
 
         if ($pengguna && $pengguna->is_banned) {
+            if ($permintaan->is('api/*') || $permintaan->expectsJson()) {
+                return response()->json(['message' => 'Akun Anda telah diblokir.'], 403);
+            }
+
             $alasan = $pengguna->alasan_ban ? " Alasan: {$pengguna->alasan_ban}" : '';
             Auth::logout();
             $permintaan->session()->invalidate();

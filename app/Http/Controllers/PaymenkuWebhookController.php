@@ -29,6 +29,10 @@ class PaymenkuWebhookController extends Controller
         $status = strtolower((string) ($payload['status'] ?? ''));
         $isSandbox = (bool) ($payload['is_sandbox'] ?? false);
 
+        if ($referenceId === '' && $trxId === '') {
+            return response()->json(['received' => true, 'ignored' => 'missing_transaction_id']);
+        }
+
         $transaksi = TransaksiAd::query()
             ->when($referenceId !== '', fn ($q) => $q->where('reference_id', $referenceId))
             ->when($referenceId === '' && $trxId !== '', fn ($q) => $q->where('trx_id', $trxId))
@@ -38,12 +42,16 @@ class PaymenkuWebhookController extends Controller
             return response()->json(['received' => true, 'ignored' => 'transaction_not_found'], 200);
         }
 
-        if ($trxId !== '' && blank($transaksi->trx_id)) {
-            $transaksi->update(['trx_id' => $trxId]);
+        if ($trxId !== '' && filled($transaksi->trx_id) && $transaksi->trx_id !== $trxId) {
+            return response()->json(['received' => true, 'ignored' => 'transaction_id_mismatch']);
         }
 
-        if ($isSandbox && ! config('services.paymenku.allow_sandbox', true)) {
+        if (($isSandbox || $transaksi->is_sandbox) && ! config('services.paymenku.allow_sandbox', true)) {
             return response()->json(['received' => true, 'ignored' => 'sandbox_disabled'], 200);
+        }
+
+        if ($trxId !== '' && blank($transaksi->trx_id)) {
+            $transaksi->update(['trx_id' => $trxId]);
         }
 
         if (in_array($status, ['paid', 'expired', 'cancelled', 'failed', 'refunded'], true)) {

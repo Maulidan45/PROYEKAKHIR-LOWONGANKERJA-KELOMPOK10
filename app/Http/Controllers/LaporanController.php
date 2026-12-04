@@ -115,7 +115,7 @@ class LaporanController extends Controller
         } elseif ($tindakan === 'ban_pengguna' && $laporan->terlaporUser && $laporan->terlaporUser->role !== 'admin') {
             $laporan->terlaporUser->is_banned = true;
             $laporan->terlaporUser->dibanned_pada = now();
-            $laporan->terlaporUser->alasan_ban = $valid['catatan_admin'] ?: "Laporan: {$laporan->kategori_laporan}";
+            $laporan->terlaporUser->alasan_ban = ($valid['catatan_admin'] ?? null) ?: "Laporan: {$laporan->kategori_laporan}";
             $laporan->terlaporUser->save();
         }
 

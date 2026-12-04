@@ -24,6 +24,13 @@ class PromoteAdmin extends Command
             return self::FAILURE;
         }
 
+        $admin = User::where('role', 'admin')->first();
+        if ($admin && $admin->isNot($pengguna)) {
+            $this->error('Admin sudah tersedia. Jangan cabut akses admin yang ada.');
+
+            return self::FAILURE;
+        }
+
         $pengguna->role = 'admin';
         $pengguna->save();
         $this->info('Akun berhasil dijadikan admin.');

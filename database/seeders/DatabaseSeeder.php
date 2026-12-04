@@ -18,26 +18,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::query()->firstOrCreate(
-            ['email' => 'test@example.com'],
-            [
-                'name' => 'Test User',
-                'password' => 'password',
-                'role' => 'user',
-                'email_verified_at' => now(),
-            ]
-        );
-
-        User::query()->firstOrCreate(
-            ['email' => 'admin@lokerku.id'],
-            [
-                'name' => 'Admin Lokerku',
-                'password' => 'admin12345678',
-                'role' => 'admin',
-                'email_verified_at' => now(),
-            ]
-        );
-
         $daftarKategori = [
             'Administrasi & Perkantoran',
             'Akuntansi & Keuangan',
@@ -147,7 +127,7 @@ class DatabaseSeeder extends Seeder
                 ['email' => $info['email']],
                 [
                     'name' => $info['name'],
-                    'password' => 'password123',
+                    'password' => Str::password(40),
                     'role' => 'perusahaan',
                     'email_verified_at' => now(),
                 ]

@@ -243,7 +243,7 @@ class PerusahaanAdsController extends Controller
                     );
                     $transaksi->refresh();
 
-                    if ($statusPaymenku === 'paid') {
+                    if ($transaksi->status === 'paid') {
                         $pesanStatus = 'Pembayaran terkonfirmasi lunas! Iklan lowongan Anda sekarang aktif dan tampil paling atas.';
                     }
                 }

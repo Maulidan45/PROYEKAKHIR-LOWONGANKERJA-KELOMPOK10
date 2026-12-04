@@ -67,7 +67,7 @@
 
 <main id="main" tabindex="-1" @class(['main-admin' => $panelAdmin])>
     @if (session('status'))
-        <div @class(['mx-auto mt-4 w-[min(72rem,calc(100%-2rem))] rounded-2xl border border-sky-200 bg-[#E0F2FE]/80 px-5 py-3.5 text-sm font-medium text-sky-950 backdrop-blur-md', 'max-w-none' => $panelAdmin]) role="status">{{ session('status') }}</div>
+        <div @class(['mx-auto mt-4 w-[min(72rem,calc(100%-2rem))] rounded-2xl border border-sky-200 bg-[#E0F2FE]/80 px-5 py-3.5 text-sm font-medium text-sky-950 backdrop-blur-md', 'max-w-none' => $panelAdmin]) role="status" data-pesan-status>{{ session('status') }}</div>
     @endif
     {{ $slot }}
 </main>

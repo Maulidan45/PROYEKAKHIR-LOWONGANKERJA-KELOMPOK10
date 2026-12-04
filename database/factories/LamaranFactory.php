@@ -13,6 +13,6 @@ class LamaranFactory extends Factory
 
     public function definition(): array
     {
-        return ['lowongan_id' => Lowongan::factory(), 'pelamar_id' => User::factory()->state(['role' => 'user']), 'status' => 'Dikirim'];
+        return ['lowongan_id' => Lowongan::factory(), 'pelamar_id' => User::factory()->state(['role' => 'user']), 'status' => 'Lamaran Terkirim'];
     }
 }

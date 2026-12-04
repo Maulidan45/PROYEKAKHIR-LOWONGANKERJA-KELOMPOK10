@@ -58,7 +58,16 @@ class TransaksiAd extends Model
                 return;
             }
 
+            if ($terkunci->is_sandbox && ! config('services.paymenku.allow_sandbox', true)) {
+                return;
+            }
+
             $sebelumnyaLunas = $terkunci->status === 'paid';
+
+            if ($terkunci->status === 'refunded' || ($sebelumnyaLunas && $statusBaru !== 'refunded')) {
+                return;
+            }
+
             $terkunci->status = $statusBaru;
 
             if ($statusBaru === 'paid' && ! $terkunci->paid_at) {

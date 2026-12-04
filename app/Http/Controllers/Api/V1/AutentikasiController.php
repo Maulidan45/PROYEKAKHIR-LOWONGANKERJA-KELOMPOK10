@@ -18,7 +18,7 @@ class AutentikasiController extends Controller
         $kredensial = $permintaan->validated();
         $pengguna = User::where('email', $kredensial['email'])->first();
 
-        if (! $pengguna instanceof User || ! Hash::check($kredensial['password'], $pengguna->password)) {
+        if (! $pengguna instanceof User || ! Hash::check($kredensial['password'], $pengguna->password) || $pengguna->is_banned) {
             throw ValidationException::withMessages(['email' => 'Email atau kata sandi tidak cocok.']);
         }
 
