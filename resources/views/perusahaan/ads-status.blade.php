@@ -1,5 +1,7 @@
 <x-panel-perusahaan judul="Pembayaran Ads Paymenku" aktif="dashboard">
-    @php($info = $transaksi->payment_info ?? [])
+    @php
+        $info = $transaksi->payment_info ?? [];
+    @endphp
 
     <div class="flex flex-wrap items-center justify-between gap-3">
         <a href="{{ route('perusahaan.ads.index') }}" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-[#E0F2FE] hover:text-[#007AFF]">
@@ -103,9 +105,17 @@
     </div>
 
     @if ($transaksi->status === 'pending')
+        @php
+            $statusUrl = route('perusahaan.ads.status', [
+                'transaksi' => $transaksi,
+                'cek' => 1,
+                'json' => 1,
+            ]);
+        @endphp
+
         <script>
             (function () {
-                const statusUrl = @json(route('perusahaan.ads.status', ['transaksi' => $transaksi, 'cek' => 1, 'json' => 1]));
+                const statusUrl = @json($statusUrl);
                 let sedangMengecek = false;
 
                 async function periksaStatus() {
