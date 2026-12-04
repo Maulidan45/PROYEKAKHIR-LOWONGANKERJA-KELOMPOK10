@@ -2,6 +2,11 @@
 
 Lokerku adalah aplikasi pencarian dan pengelolaan lowongan kerja berbasis web. Aplikasi ini mempertemukan pencari kerja dan perusahaan melalui katalog lowongan, profil akun, proses lamaran, komunikasi status, dan fitur administrasi.
 
+## Tautan proyek
+
+- Situs web: [https://www.lokerkuh.biz.id](https://www.lokerkuh.biz.id)
+- Repositori GitHub: [https://github.com/Maulidan45/PROYEKAKHIR-LOWONGANKERJA-KELOMPOK10.git](https://github.com/Maulidan45/PROYEKAKHIR-LOWONGANKERJA-KELOMPOK10.git)
+
 ## Fitur utama
 
 - Jelajahi dan cari lowongan berdasarkan kata kunci, lokasi, kategori, serta jenis pekerjaan.
